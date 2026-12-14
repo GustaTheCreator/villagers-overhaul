@@ -45,3 +45,9 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// GameTests and their empty template are dev-only: keep them out of the release jar.
+jar {
+    exclude 'io/github/gustathecreator/villagersoverhaul/gametest/**'
+    exclude 'data/villagers_overhaul/structure/**'
+}

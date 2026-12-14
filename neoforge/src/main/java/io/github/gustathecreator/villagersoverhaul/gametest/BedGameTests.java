@@ -177,14 +177,15 @@ public class BedGameTests {
         }
         h.setBlock(new BlockPos(2, 2, 2), net.minecraft.world.level.block.Blocks.COMPOSTER);
         BlockPos barrel = new BlockPos(6, 2, 6);
-        h.setBlock(barrel, net.minecraft.world.level.block.Blocks.BARREL);
+        // a chest, not a barrel: barrels are the fisherman's job site and would hijack the villager
+        h.setBlock(barrel, net.minecraft.world.level.block.Blocks.CHEST);
         h.getLevel().setDayTime(3000); // inside the WORK window (2000-9000)
         Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4);
-        v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT, 12));
+        v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT, 64));
         h.succeedWhen(() -> {
             var be = (net.minecraft.world.Container) h.getLevel().getBlockEntity(h.absolutePos(barrel));
-            h.assertTrue(v.getVillagerData().getProfession() == net.minecraft.world.entity.npc.VillagerProfession.FARMER, "not a farmer yet");
-            h.assertTrue(be.countItem(net.minecraft.world.item.Items.WHEAT) > 0, "nothing hauled yet");
+            h.assertTrue(v.getVillagerData().getProfession() == net.minecraft.world.entity.npc.VillagerProfession.FARMER, "not a farmer yet: prof=" + v.getVillagerData().getProfession() + " job=" + v.getBrain().getMemory(MemoryModuleType.JOB_SITE) + " pot=" + v.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE) + " pos=" + v.blockPosition() + " baby=" + v.isBaby() + " time=" + h.getLevel().getDayTime() + " act=" + v.getBrain().getActiveActivities());
+            h.assertTrue(be.countItem(net.minecraft.world.item.Items.WHEAT) > 0, "nothing hauled yet: pos=" + v.blockPosition() + " chest=" + h.absolutePos(barrel) + " wheat=" + v.getInventory().countItem(net.minecraft.world.item.Items.WHEAT) + " walk=" + v.getBrain().getMemory(MemoryModuleType.WALK_TARGET) + " time=" + h.getLevel().getDayTime() + " act=" + v.getBrain().getActiveActivities() + " job=" + v.getBrain().getMemory(MemoryModuleType.JOB_SITE).map(g -> g.pos().toString()).orElse("-"));
         });
     }
 }
