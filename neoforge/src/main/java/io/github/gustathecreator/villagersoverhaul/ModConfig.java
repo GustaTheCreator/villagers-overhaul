@@ -26,6 +26,8 @@ final class ModConfig {
             B.comment("Add farm output to the village stock for days the village was unloaded").define("catchUp", true);
     private static final ModConfigSpec.IntValue REPAIR_PER_DAY =
             B.comment("Blocks of explosion damage rebuilt per village per Minecraft day, paid from the village stock (0 = off)").defineInRange("repairPerDay", 32, 0, 10000);
+    private static final ModConfigSpec.BooleanValue REST_DAYS =
+            B.comment("The last day of each calendar week is a rest day: villagers do not work and gather instead").define("restDays", true);
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -38,6 +40,7 @@ final class ModConfig {
                 Settings.routineTasks = ROUTINE_TASKS.get();
                 Settings.announceVillage = ANNOUNCE_VILLAGE.get();
                 Settings.catchUp = CATCH_UP.get();
+                Settings.restDays = REST_DAYS.get();
                 Settings.growthDays = GROWTH_DAYS.get();
                 Settings.repairPerDay = REPAIR_PER_DAY.get();
                 Settings.daysPerWeek = DAYS_PER_WEEK.get();

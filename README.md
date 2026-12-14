@@ -10,6 +10,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Reputation and prices:** donating (board or `/villagers donate`) raises the village's reputation (1 per 8 items); reputation gives trade discounts up to 25%, and food trades cost more while the village is short of food.
 - **Catch-up:** days a village spent unloaded add the farmers' output to its stock when it loads again (max 10 days).
 - **Repair:** blocks destroyed by explosions inside a village are logged and rebuilt a few per day, one item each from the village stock.
+- **Rest day:** the last day of each calendar week, villagers skip work and spend the day idling and gathering.
 - **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1.7 real hours at the default 5).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.
@@ -30,6 +31,7 @@ File `villagers_overhaul-common.toml`:
 | `announceVillage` | `true` | Shows the village name as a title when a player enters a village |
 | `catchUp` | `true` | Add farm output to the village stock for days the village was unloaded |
 | `repairPerDay` | `32` | Blocks of explosion damage a village rebuilds per day from its stock (0 = off) |
+| `restDays` | `true` | The last day of each calendar week is a rest day: no work, villagers gather instead |
 | `growthDays` | `5` | Minecraft days between new villagers in a village with a spare bed and enough food (0 = off) |
 | `daysPerWeek` | `7` | Minecraft days in a calendar week |
 | `daysPerMonth` | `28` | Minecraft days in a calendar month |

@@ -243,6 +243,23 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "rest1", timeoutTicks = 400)
+    public static void restDayHasNoWork(GameTestHelper h) {
+        var level = h.getLevel();
+        long before = level.getDayTime();
+        level.setDayTime(6 * 24000L + 5000); // last day of a 7-day week, mid work window
+        Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4);
+        v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER));
+        h.runAfterDelay(300, () -> {
+            boolean working = v.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.WORK);
+            boolean swapped = v.getBrain().getSchedule() != net.minecraft.world.entity.schedule.Schedule.VILLAGER_DEFAULT;
+            level.setDayTime(before);
+            h.assertTrue(swapped, "rest schedule not applied");
+            h.assertTrue(!working, "working on a rest day");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

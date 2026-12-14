@@ -49,3 +49,4 @@
 2026-12-14 — Catch-up = on the daily check, missed unloaded days (cap 10) add 8 bread per farmer per day to the stock (CatchUp; VillageDaily runs catch-up then growth once per day) — one count and one addition, no simulation; a board only owns its chest while the block still stands
 2026-12-14 — Repair = damage log of explosion-destroyed blocks (cap 2000/village, no block entities) rebuilt lowest-first, repairPerDay 32, 1 item each from stock; player-broken blocks are not logged — cheap, no scanning, never undoes deliberate player edits (user OK'd damage log)
 2026-12-14 — growthDays default 5 (≈1.7 real hours) — user asked for slower growth
+2026-12-14 — Rest day = last day of the calendar week (daysPerWeek), adults get an unregistered rest Schedule (IDLE, MEET 4000-11000, REST), checked every 100 ticks per villager; config restDays — schedule swap needs no per-tick work and no vanilla brain edits

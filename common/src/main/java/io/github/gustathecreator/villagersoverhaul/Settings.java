@@ -19,5 +19,8 @@ public final class Settings {
     /** Blocks of logged explosion damage rebuilt per village per Minecraft day; 0 turns repair off. */
     public static volatile int repairPerDay = 32;
 
+    /** The last day of each calendar week is a rest day: no work, villagers gather instead. */
+    public static volatile boolean restDays = true;
+
     private Settings() {}
 }

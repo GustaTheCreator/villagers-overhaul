@@ -21,6 +21,7 @@ public abstract class VillagerMixin {
         WorkTasks.update((Villager) (Object) this);
         io.github.gustathecreator.villagersoverhaul.routine.Gatherings.update((Villager) (Object) this);
         RoutineTasks.update((Villager) (Object) this);
+        io.github.gustathecreator.villagersoverhaul.routine.RestDay.update((Villager) (Object) this);
         VillageMembership.update((Villager) (Object) this);
     }
 

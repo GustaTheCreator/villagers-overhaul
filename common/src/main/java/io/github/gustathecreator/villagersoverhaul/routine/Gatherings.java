@@ -35,7 +35,9 @@ public final class Gatherings {
             return;
         }
         boolean ours = current.isPresent() && !level.getPoiManager().existsAtPosition(PoiTypes.MEETING, current.get().pos());
-        if (DailyRoutine.at(level.getDayTime()) != DailyRoutine.SOCIALISE) {
+        boolean gather = DailyRoutine.at(level.getDayTime()) == DailyRoutine.SOCIALISE
+                || (Settings.restDays && DailyRoutine.gathering(level.getDayTime(), Settings.daysPerWeek));
+        if (!gather) {
             if (ours) {
                 brain.eraseMemory(MemoryModuleType.MEETING_POINT);
             }
