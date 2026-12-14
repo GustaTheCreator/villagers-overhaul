@@ -4,7 +4,7 @@ Mod de Minecraft (NeoForge + Fabric) que dá vida aos villagers: nomes, casa/cam
 ## Commands
 - Install: JDK 21 em `JAVA_HOME` (testado; o JDK 25 do sistema não foi testado); o wrapper `./gradlew` descarrega o resto
 - Run: `./gradlew :neoforge:runClient` (ou `:neoforge:runServer`; a pasta `neoforge/run/` é local e ignorada)
-- Test: `./gradlew build` (must pass before a task is done); testes JUnit em `common` ainda por criar
+- Test: `./gradlew build` (must pass before a task is done) + `./gradlew :neoforge:runGameTestServer` (GameTests; fechar antes qualquer runServer, bloqueia o mundo); JUnit em `common`
 ## Conventions
 - Language/stack: Java, Gradle multi-projeto (`common`, `neoforge`; `fabric` entra depois); Minecraft 1.21.1
 - `common` sem imports de NeoForge/Fabric; o loader só regista (entidades, eventos, config, rede, dados).

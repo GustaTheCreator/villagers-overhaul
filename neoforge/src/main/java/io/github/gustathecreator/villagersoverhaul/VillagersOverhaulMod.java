@@ -12,6 +12,7 @@ public class VillagersOverhaulMod {
 
     public VillagersOverhaulMod(IEventBus eventBus) {
         CommonClass.init();
+        eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) -> e.register(io.github.gustathecreator.villagersoverhaul.gametest.BedGameTests.class));
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
             if (e.getEntity() instanceof Villager villager) {
                 VillagerNaming.ensureNamed(villager);
