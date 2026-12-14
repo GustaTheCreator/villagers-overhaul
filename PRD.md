@@ -19,11 +19,11 @@ MVP non-goals: calendar and events, village needs, autonomous construction, rela
 10. Birth and death configurable.
 11. Shared village state: population, housing, stock, wealth, comfort and security are stored per village (not per villager) and persist.
 12. Town Hall board: shows the village statistics (population, housing, stock, wealth, comfort, security), what it lacks, its surplus, projects and workforce.
-13. The player trades with and donates to the village stock at the Town Hall board.
+13. The player trades with and donates to the village stock at the Town Hall board. The stock is a container next to the board; build sites draw from it and the board lists missing materials.
 14. Staged construction: builds from datapack blueprints appear as real in-world projects (preview, missing-material list); the player can bring materials and help finish them.
-15. Unloaded villages keep simulating with abstract catch-up rules (no pathfinding), so calendar, needs and construction progress while away.
+15. Unloaded villages keep simulating with abstract catch-up rules (no pathfinding), so calendar, needs and construction progress while away: on load, apply the elapsed time since the last update (capped) as simple rules.
 16. The player influences the village through infrastructure and materials, never by micromanaging villagers.
-17. Custom areas: the player can define a location (house, workplace, market, park, tavern, town square) and villagers use it. Types are data-driven. Boundaries are free-form (not only rectangles) with allowed floors and heights; locations are shared by many villagers.
+17. Custom areas: the player can define a location (house, workplace, market, park, tavern, town square) and villagers use it. Houses and workplaces are detected automatically (bed, workstation); market, park, tavern and town square are marked by the player with a wand or marker block (select area, choose type). Types are data-driven. First version: box boundary with floor and height limits; free-form boundaries later. Locations are shared by many villagers.
 18. The daily routine includes visiting markets, parks, the tavern and the town square when the village has them. Destinations are weighted choices, so days differ; work days and rest days differ.
 19. Construction is terrain-aware (placement adapts to slope and obstacles) and biome-aware (blueprint materials and style per biome).
 20. Repair and recovery: damaged buildings are repaired and interrupted or failed construction resumes or is cleaned up.

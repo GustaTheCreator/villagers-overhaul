@@ -34,3 +34,5 @@
 2026-12-14 — Village state/needs/Trade Board/staged construction/abstract catch-up added to PRD (requirements 11-16); extra ideas in docs/ideas.md — adopted concepts from Live Villages, not code
 2026-12-14 — PRD adds custom player-defined areas (house, workplace, market, park, tavern, town square), market/park visits, terrain+biome-aware building, repair/recovery (req 17-20); farm scaling kept in docs/ideas.md
 2026-12-14 — PRD: free-form location boundaries, weighted destinations, work/rest days, home location owns the bed; walking networks/patrol routes, speech bubbles, expertise, extra professions stay in ideas; genetics and pets rejected — off-focus or too heavy
+2026-12-14 — Player beds: no player-owned-bed rule for now; every villager owns a bed so free beds are rare, and a villager keeps its bed when a player sleeps in it (no eviction) — simplest, nothing breaks
+2026-12-14 — Town Hall stock = container next to the board (build sites draw from it); catch-up = apply capped elapsed time on load; custom locations marked by wand/marker block, box first
