@@ -31,6 +31,7 @@ public final class VillageRegistry extends SavedData {
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowthCheck = new java.util.HashMap<>(); // not saved: only limits checks to one per day
+    private final java.util.Map<Long, DamageLog> damage = new java.util.HashMap<>();
     private final java.util.Map<Long, VillageStock> stocks = new java.util.HashMap<>();
 
     /** Horizontal distance from a village centre within which a position belongs to that village. */
@@ -108,6 +109,11 @@ public final class VillageRegistry extends SavedData {
         return stocks.computeIfAbsent(village.center().asLong(), k -> new VillageStock());
     }
 
+    /** Logged explosion damage of a village, created empty on first use. */
+    public DamageLog damageOf(Village village) {
+        return damage.computeIfAbsent(village.center().asLong(), k -> new DamageLog());
+    }
+
     /** Nearest village whose centre is within {@code radius} blocks (horizontally), or null. */
     public Village villageAt(BlockPos pos, int radius) {
         Village best = null;
@@ -174,6 +180,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag ls = new CompoundTag();
         lastSeen.forEach((k, v) -> ls.putLong(Long.toString(k), v));
         tag.put("lastSeen", ls);
+        CompoundTag dm = new CompoundTag();
+        damage.forEach((k, v) -> dm.put(Long.toString(k), v.save()));
+        tag.put("damage", dm);
         ListTag locs = new ListTag();
         for (var l : locations) {
             CompoundTag c = new CompoundTag();
@@ -197,6 +206,10 @@ public final class VillageRegistry extends SavedData {
             CompoundTag c = (CompoundTag) t;
             int[] b = c.getIntArray("box");
             r.locations.add(new io.github.gustathecreator.villagersoverhaul.location.Location(c.getString("type"), b[0], b[1], b[2], b[3], b[4], b[5]));
+        }
+        CompoundTag dm = tag.getCompound("damage");
+        for (String k : dm.getAllKeys()) {
+            r.damage.put(Long.parseLong(k), DamageLog.load(dm.getList(k, Tag.TAG_COMPOUND), registries.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK)));
         }
         CompoundTag ls = tag.getCompound("lastSeen");
         for (String k : ls.getAllKeys()) {

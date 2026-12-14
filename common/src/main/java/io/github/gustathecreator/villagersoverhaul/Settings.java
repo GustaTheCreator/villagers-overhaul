@@ -11,10 +11,13 @@ public final class Settings {
     public static volatile int monthsPerYear = 12;
 
     /** Minecraft days between new villagers in a village with spare beds and food; 0 turns growth off. */
-    public static volatile int growthDays = 3;
+    public static volatile int growthDays = 5;
 
     /** Add farm output for days a village spent unloaded. */
     public static volatile boolean catchUp = true;
+
+    /** Blocks of logged explosion damage rebuilt per village per Minecraft day; 0 turns repair off. */
+    public static volatile int repairPerDay = 32;
 
     private Settings() {}
 }

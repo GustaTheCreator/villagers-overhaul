@@ -216,6 +216,33 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "repair1", timeoutTicks = 200)
+    public static void damageIsRebuiltFromStock(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(40, () -> {
+            var village = reg.villageFor(level, v.blockPosition());
+            var stock = reg.stockOf(village);
+            stock.take("minecraft:stone", stock.count("minecraft:stone"));
+            var a = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+            var b = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 2));
+            level.setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            io.github.gustathecreator.villagersoverhaul.village.Repair.record(level, java.util.List.of(a, b));
+            level.setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            h.assertTrue(io.github.gustathecreator.villagersoverhaul.village.Repair.tick(level, reg, village) == 0, "rebuilt without stock");
+            stock.add("minecraft:stone", 1);
+            h.assertTrue(io.github.gustathecreator.villagersoverhaul.village.Repair.tick(level, reg, village) == 1, "should rebuild one block");
+            h.assertTrue(level.getBlockState(a).is(net.minecraft.world.level.block.Blocks.STONE), "block not restored");
+            h.assertTrue(stock.count("minecraft:stone") == 0, "stock not paid");
+            h.assertTrue(reg.damageOf(village).size() == 1, "one block should remain logged");
+            reg.damageOf(village).forget(b);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

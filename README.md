@@ -9,7 +9,8 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Town Hall board:** craft it (8 oak planks around paper), place it in a village and right-click: post-its show the village facts and needs, plus the stock. A chest on its side is the village storage; shift-click an inventory item on the board to donate it. Needs and growth read that stock.
 - **Reputation and prices:** donating (board or `/villagers donate`) raises the village's reputation (1 per 8 items); reputation gives trade discounts up to 25%, and food trades cost more while the village is short of food.
 - **Catch-up:** days a village spent unloaded add the farmers' output to its stock when it loads again (max 10 days).
-- **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1 real hour at 3).
+- **Repair:** blocks destroyed by explosions inside a village are logged and rebuilt a few per day, one item each from the village stock.
+- **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1.7 real hours at the default 5).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.
 - **Daily routine:** villagers visibly eat breakfast and dinner and chat in the evening around the bell.
@@ -28,7 +29,8 @@ File `villagers_overhaul-common.toml`:
 | `routineTasks` | `true` | Villagers eat bread at breakfast and dinner and chat while the village socialises |
 | `announceVillage` | `true` | Shows the village name as a title when a player enters a village |
 | `catchUp` | `true` | Add farm output to the village stock for days the village was unloaded |
-| `growthDays` | `3` | Minecraft days between new villagers in a village with a spare bed and enough food (0 = off) |
+| `repairPerDay` | `32` | Blocks of explosion damage a village rebuilds per day from its stock (0 = off) |
+| `growthDays` | `5` | Minecraft days between new villagers in a village with a spare bed and enough food (0 = off) |
 | `daysPerWeek` | `7` | Minecraft days in a calendar week |
 | `daysPerMonth` | `28` | Minecraft days in a calendar month |
 | `monthsPerYear` | `12` | Months in a calendar year |

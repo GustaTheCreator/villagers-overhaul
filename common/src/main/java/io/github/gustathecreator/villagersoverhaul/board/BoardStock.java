@@ -53,6 +53,43 @@ public final class BoardStock {
         return all;
     }
 
+    /** Takes items from the village: virtual stock first, then the side chest. All or nothing. */
+    public static boolean take(ServerLevel level, VillageRegistry reg, Village village, String item, int count) {
+        VillageStock virtual = reg.stockOf(village);
+        if (virtual.take(item, count)) {
+            return true;
+        }
+        BlockPos board = reg.boardOf(village);
+        if (board == null || !level.isLoaded(board) || !(level.getBlockState(board).getBlock() instanceof TownHallBoardBlock)) {
+            return false;
+        }
+        Container chest = sideChest(level, board);
+        if (chest == null) {
+            return false;
+        }
+        int have = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) {
+            ItemStack s = chest.getItem(i);
+            if (BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals(item)) {
+                have += s.getCount();
+            }
+        }
+        if (have < count) {
+            return false;
+        }
+        int left = count;
+        for (int i = 0; i < chest.getContainerSize() && left > 0; i++) {
+            ItemStack s = chest.getItem(i);
+            if (BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals(item)) {
+                int n = Math.min(left, s.getCount());
+                s.shrink(n);
+                left -= n;
+                chest.setChanged();
+            }
+        }
+        return true;
+    }
+
     /** Hands a player's stack to the village: into the side chest when there is room, the rest into the virtual stock. Returns how many items went in. */
     public static int donate(ServerLevel level, VillageRegistry reg, Village village, BlockPos board, ItemStack stack) {
         int total = stack.getCount();

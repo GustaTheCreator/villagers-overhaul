@@ -3,7 +3,7 @@ package io.github.gustathecreator.villagersoverhaul.village;
 import io.github.gustathecreator.villagersoverhaul.routine.DailyRoutine;
 import net.minecraft.server.level.ServerLevel;
 
-/** The once-per-Minecraft-day work of a village: catch-up for missed days, then population growth. */
+/** The once-per-Minecraft-day work of a village: catch-up for missed days, then population growth, then repair. */
 public final class VillageDaily {
     private VillageDaily() {}
 
@@ -14,5 +14,6 @@ public final class VillageDaily {
         }
         CatchUp.apply(level, reg, village, day);
         PopulationGrowth.tick(level, reg, village, day);
+        Repair.tick(level, reg, village);
     }
 }

@@ -26,6 +26,11 @@ public class VillagersOverhaulMod {
             }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) -> VillagerCommands.register(e.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) -> {
+            if (e.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+                io.github.gustathecreator.villagersoverhaul.village.Repair.record(level, e.getAffectedBlocks());
+            }
+        });
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
             if (e.getEntity() instanceof Villager villager) {
                 VillagerNaming.ensureNamed(villager);
