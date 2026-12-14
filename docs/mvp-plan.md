@@ -1,57 +1,57 @@
-# Plano do MVP (aprovado 2026-12-14)
+# MVP plan (approved 2026-12-14)
 
-Âmbito: ver `PRD.md`. Minecraft 1.21.1, só NeoForge testado, `common` sem imports de loader (compila contra o vanilla com mapeamentos Mojang).
+Scope: see `PRD.md`. Minecraft 1.21.1, only NeoForge tested, `common` without loader imports (compiles against vanilla with Mojang mappings).
 
-Pressupostos: Java 21; mod ID `villagers_overhaul`; no MVP "casa" = uma cama por villager, a família é só o apelido.
+Assumptions: Java 21; mod ID `villagers_overhaul`; in the MVP "home" = one bed per villager, the family is just the surname.
 
-Abordagem: reaproveitar o `Brain` vanilla (escrever `HOME`/`JOB_SITE` a partir das nossas atribuições, bloquear a re-reivindicação vanilla, acrescentar comportamentos à atividade `WORK`). Estado do villager por mixin no NBT com interface "duck", em `common`.
+Approach: reuse the vanilla `Brain` (write `HOME`/`JOB_SITE` from our assignments, block vanilla re-claiming, add behaviours to the `WORK` activity). Villager state via NBT mixin with a "duck" interface, in `common`.
 
-## Passos
+## Steps
 
-1. **Scaffold.** Gradle `common` + `neoforge`, Java 21. Verificação: `./gradlew build`; `runClient` mostra o mod; `common` não importa `net.neoforged`.
-2. **Spike da IA vanilla 1.21.1** (só leitura): `Villager`, `VillagerGoalPackages`, `AcquirePoi`, `SleepInBed`, `Schedule`, POIs. Resultado: `docs/villager-ai-hooks.md` com o ponto de injeção para dormir, trabalhar e reivindicar.
-3. **Identidade** (paralelo com 4). `VillagerIdentity`, gerador puro de nomes (JSON em datapack), mixin NBT, nome visível. Verificação: JUnit (mesma semente, mesmo nome; sem duplicados na vila) e GameTest (nome persiste após guardar e recarregar).
-4. **Registo da vila** (paralelo com 3). `VillageRegistry` (`SavedData` por nível), claims cama→dono e posto→dono, adoção de aldeias vanilla por varrimento de POIs. Verificação: GameTest em aldeia gerada, todas as camas registadas.
-5. **Atribuição** (depois de 3 e 4). Algoritmo puro: cama livre mais próxima, posto por profissão, sem-abrigo marcado. Verificação: JUnit com os casos abaixo.
-6. **Aplicação** (depois de 2 e 5). Escrever `HOME`/`JOB_SITE`, bloquear re-reivindicação vanilla. Verificação: GameTest em que uma cama livre ao lado não é usada.
-7. **Tarefas visíveis** (3 em paralelo, um ficheiro por profissão). Fazendeiro: leva comida ao celeiro (o vanilla já planta e colhe) [implementado só como enxada na mão + partículas; transporte ao celeiro por fazer]. Ferreiro: forja e bigorna com partículas e som. Bibliotecário: arruma livros e lê na estante. Verificação: um GameTest por profissão.
-8. **Persistência e config.** GameTest de guardar e recarregar; config mínimo (ligar/desligar tarefas).
-9. **Fecho.** `AGENTS.md` com comandos, `CONTEXT.md`, nota do Obsidian, Graphify (já há código).
+1. **Scaffold.** Gradle `common` + `neoforge`, Java 21. Verification: `./gradlew build`; `runClient` shows the mod; `common` does not import `net.neoforged`.
+2. **Vanilla 1.21.1 AI spike** (read-only): `Villager`, `VillagerGoalPackages`, `AcquirePoi`, `SleepInBed`, `Schedule`, POIs. Result: `docs/villager-ai-hooks.md` with the injection points for sleeping, working and claiming.
+3. **Identity** (in parallel with 4). `VillagerIdentity`, pure name generator (JSON in a datapack), NBT mixin, visible name. Verification: JUnit (same seed, same name; no duplicates in the village) and GameTest (name persists after save and reload).
+4. **Village registry** (in parallel with 3). `VillageRegistry` (`SavedData` per level), bed→owner and workstation→owner claims, adoption of vanilla villages by scanning POIs. Verification: GameTest in a generated village, all beds registered.
+5. **Assignment** (after 3 and 4). Pure algorithm: nearest free bed, workstation by profession, homeless marked. Verification: JUnit with the cases below.
+6. **Application** (after 2 and 5). Write `HOME`/`JOB_SITE`, block vanilla re-claiming. Verification: GameTest where a free bed next to the villager is not used.
+7. **Visible tasks** (3 in parallel, one file per profession). Farmer: takes food to the granary (vanilla already plants and harvests) [implemented only as hoe in hand + particles; transport to the granary not done]. Blacksmith: forge and anvil with particles and sound. Librarian: shelves books and reads at the bookshelf. Verification: one GameTest per profession.
+8. **Persistence and config.** GameTest for save and reload; minimal config (enable/disable tasks).
+9. **Closing.** `AGENTS.md` with commands, `CONTEXT.md`, Obsidian note, Graphify (code already exists).
 
-## Casos que ninguém testa (cada um tem teste no passo indicado)
+## Edge cases (each has a test at the indicated step)
 
-| Caso | Passo | Resultado esperado |
+| Case | Step | Expected result |
 |---|---|---|
-| Mais villagers do que camas | 5 | os excedentes ficam marcados como sem-abrigo; nenhum partilha cama |
-| Jogador parte a cama atribuída | 5, 6 | claim libertado; villager reatribuído se houver cama livre, senão sem-abrigo |
-| Jogador dorme na cama de um villager | 6 | o villager não a perde nem fica preso; sem exceção ao reatribuir |
-| Villager morre | 4, 5 | cama e posto libertados e reatribuíveis |
-| Bloco de trabalho removido | 5, 6 | posto libertado; o villager não fica com `JOB_SITE` inválido |
-| Villager muda de profissão (incl. zombie curado) | 5 | posto antigo libertado, novo posto atribuído; nome e cama mantêm-se |
+| More villagers than beds | 5 | the surplus is marked homeless; no one shares a bed |
+| Player breaks the assigned bed | 5, 6 | claim released; villager reassigned if a free bed exists, otherwise homeless |
+| Player sleeps in a villager's bed | 6 | the villager does not lose it or get stuck; no exception when reassigning |
+| Villager dies | 4, 5 | bed and workstation released and reassignable |
+| Work block removed | 5, 6 | workstation released; the villager does not keep an invalid `JOB_SITE` |
+| Villager changes profession (incl. cured zombie) | 5 | old workstation released, new workstation assigned; name and bed are kept |
 
-## Riscos
+## Risks
 
-| Risco | Impacto | Mitigação |
+| Risk | Impact | Mitigation |
 |---|---|---|
-| Bloquear a re-reivindicação vanilla exige mais mixins do que o previsto | passo 6 maior; frágil entre versões | spike no passo 2; se for grande, reavaliar o plano antes do passo 6 |
-| ~~Template multi-loader e compilação de `common` contra o vanilla não verificados~~ | resolvido 2026-12-14: ver "Base multi-loader" | confirmar com `./gradlew build` no passo 1 |
-| Documentação NeoForge indexada é da versão atual, não da 1.21.1 | assinaturas erradas (`SavedData`, `ResourceLocation`) | confirmar sempre contra o código 1.21.1 |
-| Varrimento de POIs em aldeias adotadas pode ser lento ou incompleto | camas não registadas | limitar a chunks carregados, testar em aldeia vanilla gerada |
-| Estado no NBT por mixin perde-se se a classe do villager mudar | perda de identidade | interface "duck" estreita e teste de persistência no passo 8 |
+| Blocking vanilla re-claiming needs more mixins than expected | step 6 bigger; fragile across versions | spike in step 2; if large, reassess the plan before step 6 |
+| ~~Multi-loader template and compiling `common` against vanilla unverified~~ | resolved 2026-12-14: see "Multi-loader base" | confirm with `./gradlew build` in step 1 |
+| Indexed NeoForge documentation is for the current version, not 1.21.1 | wrong signatures (`SavedData`, `ResourceLocation`) | always confirm against 1.21.1 code |
+| POI scan in adopted villages may be slow or incomplete | beds not registered | limit to loaded chunks, test in a generated vanilla village |
+| NBT state via mixin is lost if the villager class changes | loss of identity | narrow "duck" interface and persistence test in step 8 |
 
-## Notas da referência (Settlements-Alpha, lido 2026-12-14; só para aprender, sem copiar código)
+## Reference notes (Settlements-Alpha, read 2026-12-14; for learning only, no code copied)
 
-- **Reivindicar cama:** `PoiManager.take(...)` num POI `HOME` livre, com verificação de alcance do caminho, e depois `brain.setMemory(MemoryModuleType.HOME, GlobalPos)`. É o mesmo padrão do vanilla `VillagerMakeLove.takeVacantBed`.
-- **Ticket do POI:** `PoiManager.release(pos)` liberta-o. Os tickets são guardados com o mundo, por isso um ticket reivindicado e nunca libertado fica preso até a cama ser partida. Libertar sempre quando o villager morre ou perde a cama.
-- **Atividade:** o Settlements escolhe a atividade a cada segundo (`ActivityArbiter`) e chama `brain.setActiveActivityIfPossible`. As reativas (pânico, raide, sino) têm prioridade sobre a rotina diária, e os bebés usam o horário vanilla. No MVP não replicamos o árbitro: mantemos o `Schedule` vanilla e só acrescentamos comportamentos à atividade `WORK`.
-- **Hipótese (spike 2026-12-14: confirmada em leitura estática, runtime por verificar em `docs/villager-ai-hooks.md`):** se o villager tiver o ticket do POI e a memória `HOME`, o vanilla não volta a reivindicar outra cama. Se for verdade, o bloqueio por mixin do passo 6 pode ser desnecessário.
-- Não estão no futuro do Settlements: crescimento da vila em tempo de jogo (só "Building upgrades" como ideia). Têm um `WorldCalendar`/`CivilTime` para o dia; não verifiquei se tem semanas ou meses.
+- **Claiming a bed:** `PoiManager.take(...)` on a free `HOME` POI, with path reachability check, then `brain.setMemory(MemoryModuleType.HOME, GlobalPos)`. Same pattern as vanilla `VillagerMakeLove.takeVacantBed`.
+- **POI ticket:** `PoiManager.release(pos)` frees it. Tickets are saved with the world, so a claimed ticket never released stays stuck until the bed is broken. Always release when the villager dies or loses the bed.
+- **Activity:** Settlements picks the activity every second (`ActivityArbiter`) and calls `brain.setActiveActivityIfPossible`. Reactive ones (panic, raid, bell) take priority over the daily routine, and babies use the vanilla schedule. In the MVP we do not replicate the arbiter: we keep the vanilla `Schedule` and only add behaviours to the `WORK` activity.
+- **Hypothesis (spike 2026-12-14: confirmed by static reading, runtime to verify in `docs/villager-ai-hooks.md`):** if the villager has the POI ticket and the `HOME` memory, vanilla does not claim another bed. If true, the blocking mixin of step 6 may be unnecessary.
+- Not in Settlements' roadmap: in-game village growth (only "Building upgrades" as an idea). They have a `WorldCalendar`/`CivilTime` for the day; I did not verify whether it has weeks or months.
 
-## Base multi-loader (verificado 2026-12-14)
+## Multi-loader base (verified 2026-12-14)
 
-- Ponto de partida do passo 1: branch `1.21.1` de [jaredlll08/MultiLoader-Template](https://github.com/jaredlll08/MultiLoader-Template) (licença CC0, sem restrições; último commit 2026-10-01). Módulos `common`, `fabric`, `neoforge` e `forge`; apagamos `forge`, e `fabric` fica por testar no MVP.
-- `common` compila contra o Minecraft vanilla com o ModDevGradle em "Vanilla-mode": `neoForge { neoFormVersion = ... }`, sem NeoForge. Para 1.21.1 o template usa `neo_form_version=1.21.1-20240808.144430`, e mapeamentos Parchment.
-- Mixins vivem em `common` (`compileOnly` do Sponge Mixin e MixinExtras, que os dois loaders já incluem). Cada loader tem o seu `*.mixins.json` e declara o de `common`.
-- Acesso ao loader por serviços (`ServiceLoader`): interface em `common` (`platform/services/IPlatformHelper`), implementação em cada loader.
-- Versões do template já desatualizadas: NeoForge `21.1.80` (a última 21.1.x é a `21.1.268`) e Fabric API/Loader `0.109.0`/`0.16.9`. Atualizar no passo 1 e ver a compatibilidade.
-- Limite: no Vanilla-mode só correm `client`, `server` e `data`; a lógica de `common` só se testa a correr o jogo através do módulo `neoforge`. Lógica pura em `common` testa-se com JUnit.
+- Starting point for step 1: `1.21.1` branch of [jaredlll08/MultiLoader-Template](https://github.com/jaredlll08/MultiLoader-Template) (CC0 licence, no restrictions; last commit 2026-10-01). Modules `common`, `fabric`, `neoforge` and `forge`; we delete `forge`, and `fabric` stays untested in the MVP.
+- `common` compiles against vanilla Minecraft with ModDevGradle in "Vanilla-mode": `neoForge { neoFormVersion = ... }`, without NeoForge. For 1.21.1 the template uses `neo_form_version=1.21.1-20240808.144430`, and Parchment mappings.
+- Mixins live in `common` (`compileOnly` of Sponge Mixin and MixinExtras, which both loaders already include). Each loader has its own `*.mixins.json` and declares the one from `common`.
+- Loader access through services (`ServiceLoader`): interface in `common` (`platform/services/IPlatformHelper`), implementation in each loader.
+- Template versions already outdated: NeoForge `21.1.80` (latest 21.1.x is `21.1.268`) and Fabric API/Loader `0.109.0`/`0.16.9`. Update in step 1 and check compatibility.
+- Limit: in Vanilla-mode only `client`, `server` and `data` run; `common` logic is only tested by running the game through the `neoforge` module. Pure logic in `common` is tested with JUnit.

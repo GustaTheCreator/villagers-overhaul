@@ -1,53 +1,53 @@
-# Villager AI: pontos de injeção (spike, passo 2)
+# Villager AI: injection points (spike, step 2)
 
-Fonte: leitura estática das fontes vanilla 1.21.1 (NeoForge). Não extraídos: `PoiManager`, `Brain`, `LivingEntity.startSleeping`; o que depende deles está marcado **a verificar em runtime**.
+Source: static reading of the vanilla 1.21.1 sources (NeoForge). Not extracted: `PoiManager`, `Brain`, `LivingEntity.startSleeping`; anything that depends on them is marked **to verify at runtime**.
 
-## Conclusões que mudam o plano
+## Conclusions that change the plan
 
-1. `AcquirePoi` de HOME só corre com HOME **ausente** (`VillagerGoalPackages:46`, `AcquirePoi:38`). Se atribuirmos HOME nós, o vanilla não reivindica outra cama. Para o caso normal o mixin de bloqueio (passo 6) é desnecessário.
-2. O mesmo vale para JOB_SITE: `AcquirePoi` exige JOB_SITE e POTENTIAL_JOB_SITE ausentes (`:43`) e só para adultos.
-3. O vanilla só desfaz HOME em 4 sítios (abaixo). Em vez de os bloquear, o nosso sistema deteta HOME ausente e reatribui.
-4. Bebés recebem HOME por `VillagerMakeLove.giveBedToChild` (`:120-123`) sem `take` extra: tratar na reprodução (passo 6).
+1. `AcquirePoi` for HOME only runs with HOME **absent** (`VillagerGoalPackages:46`, `AcquirePoi:38`). If we assign HOME ourselves, vanilla does not claim another bed. For the normal case the blocking mixin (step 6) is unnecessary.
+2. The same applies to JOB_SITE: `AcquirePoi` requires JOB_SITE and POTENTIAL_JOB_SITE to be absent (`:43`) and only for adults.
+3. Vanilla only clears HOME in 4 places (below). Instead of blocking them, our system detects HOME absent and reassigns.
+4. Babies receive HOME through `VillagerMakeLove.giveBedToChild` (`:120-123`) without an extra `take`: handle in reproduction (step 6).
 
-## Quando o vanilla limpa HOME / JOB_SITE
+## When vanilla clears HOME / JOB_SITE
 
-| Local | Condição | Efeito |
+| Location | Condition | Effect |
 |---|---|---|
-| `ValidateNearbyPoi` HOME, REST prio 3 (`VillagerGoalPackages:110`; `ValidateNearbyPoi:26-32`) | a <16 blocos; cama inexistente, ou ocupada por outro | erase HOME (+ release se ocupada) |
-| `SetWalkTargetFromBlockMemory` HOME, REST (`:109`; `SetWalkTargetFromBlockMemory:39-53`) | dimensão diferente, inalcançável >1200 ticks, ou 1000 falhas | release + erase |
-| `Villager.die` / `thunderHit` (`Villager:653-669`, `:836`) | morte | `releaseAllPois` (liberta tickets, não apaga memória) |
-| `ValidateNearbyPoi` JOB_SITE, CORE (`:37`) | posto não corresponde à profissão | erase |
-| `ResetProfession` (`:14-24`) | JOB_SITE ausente, xp 0, nível ≤1 | profissão NONE + `refreshBrain` |
-| `PoiCompetitorScan.selectWinner` (`:52`) | dois aldeões disputam o posto | erase JOB_SITE do perdedor, sem release |
+| `ValidateNearbyPoi` HOME, REST prio 3 (`VillagerGoalPackages:110`; `ValidateNearbyPoi:26-32`) | within <16 blocks; bed nonexistent, or occupied by another | erase HOME (+ release if occupied) |
+| `SetWalkTargetFromBlockMemory` HOME, REST (`:109`; `SetWalkTargetFromBlockMemory:39-53`) | different dimension, unreachable for >1200 ticks, or 1000 failures | release + erase |
+| `Villager.die` / `thunderHit` (`Villager:653-669`, `:836`) | death | `releaseAllPois` (releases tickets, does not erase memory) |
+| `ValidateNearbyPoi` JOB_SITE, CORE (`:37`) | workstation does not match profession | erase |
+| `ResetProfession` (`:14-24`) | JOB_SITE absent, xp 0, level ≤1 | profession NONE + `refreshBrain` |
+| `PoiCompetitorScan.selectWinner` (`:52`) | two villagers compete for the workstation | erase JOB_SITE of the loser, no release |
 
-Caso jogador a dormir na cama do aldeão: `ValidateNearbyPoi` apaga HOME e liberta o ticket. Reatribuir outra cama.
-Dois aldeões com o mesmo HOME: o segundo é apagado e o release liberta um ticket ainda em uso. Nunca atribuir a mesma cama a dois.
+Case: player sleeping in the villager's bed: `ValidateNearbyPoi` erases HOME and releases the ticket. Reassign another bed.
+Two villagers with the same HOME: the second is erased and the release frees a ticket still in use. Never assign the same bed to two villagers.
 
-## Sono
+## Sleep
 
-`SleepInBed` (`:28-49`): exige HOME presente, cooldown 100 ticks, bloco em `BlockTags.BEDS`, não `OCCUPIED`, aldeão a <2.0 do centro. Não consulta o `PoiManager`; a ocupação vem do estado do bloco. `stop` aplica cooldown de 40 ticks.
+`SleepInBed` (`:28-49`): requires HOME present, 100-tick cooldown, block in `BlockTags.BEDS`, not `OCCUPIED`, villager within 2.0 of the centre. It does not query the `PoiManager`; occupancy comes from the block state. `stop` applies a 40-tick cooldown.
 
-## Schedule e atividades
+## Schedule and activities
 
-- `Schedule.VILLAGER_DEFAULT` (`schedule/Schedule:24-30`): IDLE 10, WORK 2000, MEET 9000, IDLE 11000, REST 12000. Bebé: IDLE 10, PLAY 3000, IDLE 6000, PLAY 10000, REST 12000.
-- Registo em `Villager.registerBrainGoals` (`Villager:229-259`). WORK só ativa com JOB_SITE presente (`:235-240`). CORE sempre ativa (`:243`).
+- `Schedule.VILLAGER_DEFAULT` (`schedule/Schedule:24-30`): IDLE 10, WORK 2000, MEET 9000, IDLE 11000, REST 12000. Baby: IDLE 10, PLAY 3000, IDLE 6000, PLAY 10000, REST 12000.
+- Registration in `Villager.registerBrainGoals` (`Villager:229-259`). WORK only activates with JOB_SITE present (`:235-240`). CORE always active (`:243`).
 - WORK = `VillagerGoalPackages.getWorkPackage` (`:53-82`): `WorkAtPoi`, `StrollAroundPoi`, `HarvestFarmland`, `SetWalkTargetFromBlockMemory(JOB_SITE)`.
-- `refreshBrain` (`Villager:222-227`) corre em mudança de idade, no load de NBT e em reset/assign de profissão. Se as memórias sobrevivem: **a verificar** (depende de `Brain`).
+- `refreshBrain` (`Villager:222-227`) runs on age change, on NBT load and on profession reset/assign. Whether memories survive: **to verify** (depends on `Brain`).
 
-## Pontos de injeção (mixins em `common`)
+## Injection points (mixins in `common`)
 
-| Necessidade | Alvo | Nota |
+| Need | Target | Note |
 |---|---|---|
-| (a) comportamentos extra no WORK | `VillagerGoalPackages.getWorkPackage` (`:53`), `@ModifyReturnValue` | por profissão; os comportamentos têm de ler a profissão/JOB_SITE do aldeão |
-| (a) alternativa por entidade | `Villager.registerBrainGoals` (`:229`), à volta do `addActivityWithConditions(WORK…)` | |
-| (b) bloquear aquisição (só se for preciso) | `Villager.registerBrainGoals` à volta de `getCorePackage` (`:243`), ou `VillagerGoalPackages.getCorePackage` (`:28`) | provavelmente desnecessário (conclusão 1) |
-| (c) código por tick de servidor | `Villager.customServerAiStep` (`:278`), `@Inject` HEAD ou TAIL | `tick()` (`:319`) corre também no cliente: evitar |
+| (a) extra behaviours in WORK | `VillagerGoalPackages.getWorkPackage` (`:53`), `@ModifyReturnValue` | per profession; the behaviours must read the villager's profession/JOB_SITE |
+| (a) per-entity alternative | `Villager.registerBrainGoals` (`:229`), around `addActivityWithConditions(WORK…)` | |
+| (b) block acquisition (only if needed) | `Villager.registerBrainGoals` around `getCorePackage` (`:243`), or `VillagerGoalPackages.getCorePackage` (`:28`) | probably unnecessary (conclusion 1) |
+| (c) server tick code | `Villager.customServerAiStep` (`:278`), `@Inject` HEAD or TAIL | `tick()` (`:319`) also runs on the client: avoid |
 
-Nomes Mojmap/Parchment (o `common` compila contra estes). Os mixins vivem em `common`, sem imports de loader; cada loader só referencia o `*.mixins.json`.
+Mojmap/Parchment names (`common` compiles against these). Mixins live in `common`, without loader imports; each loader only references the `*.mixins.json`.
 
-## A verificar em runtime (spike prático, início do passo 6)
+## To verify at runtime (practical spike, start of step 6)
 
-1. `PoiManager.take(HOME, …)` + `setMemory(HOME)`: outro aldeão não recebe a mesma cama? (`VillagerMakeLove.takeVacantBed` usa `take`).
-2. Memórias HOME/JOB_SITE sobrevivem a `refreshBrain` e ao reload do mundo?
-3. Cama partida: o ticket é libertado sem `release` explícito?
-4. `PoiCompetitorScan`: o posto perdido fica com ticket preso?
+1. `PoiManager.take(HOME, …)` + `setMemory(HOME)`: does another villager not receive the same bed? (`VillagerMakeLove.takeVacantBed` uses `take`).
+2. Do HOME/JOB_SITE memories survive `refreshBrain` and world reload?
+3. Broken bed: is the ticket released without an explicit `release`?
+4. `PoiCompetitorScan`: does the lost workstation keep a stuck ticket?

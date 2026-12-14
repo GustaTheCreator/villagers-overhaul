@@ -1,23 +1,23 @@
 # Architecture
 ## Overview
-Multi-loader (NeoForge + Fabric). Toda a lógica vive em `common`, sem imports de loader, e fala com o Minecraft por interfaces finas (`Platform`, `VillagerAccess`, `WorldAccess`). Cada loader só regista entidades, eventos, config, rede e dados.
+Multi-loader (NeoForge + Fabric). All logic lives in `common`, with no loader imports, and talks to Minecraft through thin interfaces (`Platform`, `VillagerAccess`, `WorldAccess`). Each loader only registers entities, events, config, networking and data.
 ## Components and responsibilities
-- Identidade: nome, família, idade, traços (NBT/attachment; nomes em datapack).
-- Vila: entidade lógica persistente (`SavedData`): casas, camas, postos, população, stocks, prosperidade.
-- Propriedade: atribuição casa/cama/posto; substitui POIs vanilla para dormir e trabalhar.
-- Agenda: blocos horários por profissão e traço; tarefas visíveis.
-- Calendário: dia → semana → mês → ano em dias MC; dispara eventos.
-- Necessidades: consumo/produção por habitante.
-- Blueprints autónomos: escolhe blueprint e terreno, constrói por fases gastando stock.
-- Relações/memória e diálogo.
-- Economia: trocas por reputação e stock.
+- Identity: name, family, age, traits (NBT/attachment; names in datapack).
+- Village: persistent logical entity (`SavedData`): houses, beds, workstations, population, stocks, prosperity.
+- Ownership: house/bed/workstation assignment; replaces vanilla POIs for sleeping and working.
+- Schedule: hourly blocks per profession and trait; visible tasks.
+- Calendar: day → week → month → year in MC days; fires events.
+- Needs: consumption/production per inhabitant.
+- Autonomous blueprints: chooses blueprint and terrain, builds in phases spending stock.
+- Relationships/memory and dialogue.
+- Economy: trades by reputation and stock.
 ## Data model / storage
-Estado da vila em `SavedData`; estado do villager em NBT/attachment; conteúdo em JSON/datapack. TODO: esquemas.
+Village state in `SavedData`; villager state in NBT/attachment; content in JSON/datapack. TODO: schemas.
 ## Key flows
-TODO: ciclo de agenda, catch-up ao carregar, ciclo de construção.
+TODO: schedule cycle, catch-up on load, construction cycle.
 ## External services / integrations
-Nenhum. Compatibilidade com a IA vanilla de villagers por mixins/eventos.
+None. Compatibility with vanilla villager AI via mixins/events.
 ## Constraints and trade-offs
-Ver `docs/decisions.md`. Simulação reduzida (LOD) longe do jogador.
+See `docs/decisions.md`. Reduced simulation (LOD) far from the player.
 ## Directory layout
-`common/` (lógica + mixins, só vanilla via ModDevGradle), `neoforge/` (registo) — Gradle multi-projeto, base MultiLoader-Template 1.21.1. `fabric/` entra depois do MVP.
+`common/` (logic + mixins, vanilla only via ModDevGradle), `neoforge/` (registration) — multi-project Gradle, based on MultiLoader-Template 1.21.1. `fabric/` comes after the MVP.

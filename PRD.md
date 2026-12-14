@@ -1,32 +1,32 @@
 # PRD — Villagers Overhaul
 ## Problem
-Os villagers vanilla dormem em qualquer cama, não vivem perto do posto de trabalho, só andam sem propósito, não têm nome e a vila nunca muda.
+Vanilla villagers sleep in any bed, do not live near their workplace, only wander without purpose, have no names, and the village never changes.
 ## Users
-Jogadores de Minecraft (NeoForge/Fabric) que querem vilas vivas ao estilo Skyrim/RDR2. Primeiro utilizador: o autor.
+Minecraft players (NeoForge/Fabric) who want living villages in the style of Skyrim/RDR2. First user: the author.
 ## Goals / Non-goals
-Goals: villagers como NPCs com identidade, casa/cama própria, rotina diária, calendário e vila que cresce.
-Non-goals do MVP: calendário e eventos, necessidades da vila, construção autónoma, relações/rumores, economia de trocas, nascimento/morte, Fabric (entra depois).
+Goals: villagers as NPCs with identity, own house/bed, daily routine, calendar and a village that grows.
+MVP non-goals: calendar and events, village needs, autonomous construction, relationships/rumours, trade economy, birth/death, Fabric (comes later).
 ## Requirements
-1. Cada villager tem nome, família, idade e traços.
-2. Cada villager reclama uma casa e uma cama e só dorme aí.
-3. Villagers com profissão trabalham no posto da profissão e fazem tarefas visíveis.
-4. Rotina diária por horário (acordar, comer, trabalhar, socializar, jantar, dormir).
-5. Calendário dia/semana/mês/ano em dias MC, configurável.
-6. A vila constrói casas e campos por blueprints, conforme as necessidades.
-7. Aldeias vanilla existentes são adotadas.
-8. Trocas por reputação e stock.
-9. Reputação e memória do jogador; rumores; diálogo contextual.
-10. Nascimento e morte configuráveis.
+1. Each villager has a name, family, age and traits.
+2. Each villager claims a house and a bed and only sleeps there.
+3. Villagers with a profession work at their profession's workstation and do visible tasks.
+4. Daily routine by schedule (wake up, eat, work, socialise, dinner, sleep).
+5. Calendar day/week/month/year in MC days, configurable.
+6. The village builds houses and fields from blueprints, according to needs.
+7. Existing vanilla villages are adopted.
+8. Trades by reputation and stock.
+9. Player reputation and memory; rumours; contextual dialogue.
+10. Birth and death configurable.
 ## Acceptance criteria
-MVP (requisitos 1–4, só NeoForge, Minecraft 1.21.1, 3 profissões: fazendeiro, ferreiro, bibliotecário):
-- Numa vila vanilla existente, cada villager recebe nome e uma casa e cama próprias, e só dorme aí.
-- Cada villager das 3 profissões vai ao seu posto de manhã, faz a sua tarefa visível e volta a casa à noite:
-  - fazendeiro: planta, colhe e leva comida ao celeiro;
-  - ferreiro: trabalha na forja e martela a bigorna;
-  - bibliotecário: arruma livros e lê na estante.
-- Persiste ao guardar e recarregar o mundo.
-- Os testes automáticos do projeto passam. TODO: comando.
+MVP (requirements 1–4, NeoForge only, Minecraft 1.21.1, 3 professions: farmer, blacksmith, librarian):
+- In an existing vanilla village, each villager receives a name and its own house and bed, and only sleeps there.
+- Each villager of the 3 professions goes to their workstation in the morning, does their visible task and returns home at night:
+  - farmer: plants, harvests and takes food to the granary;
+  - blacksmith: works at the forge and hammers the anvil;
+  - librarian: tidies books and reads at the bookshelf.
+- Persists when saving and reloading the world.
+- The project's automated tests pass. TODO: command.
 ## Milestones
-Ver roadmap em `PersonalProjects/Minecraft/Villagers Overhaul` (Obsidian): fundação → casa/cama → agenda → calendário → economia → blueprints → relações → polimento.
+See roadmap in `PersonalProjects/Minecraft/Villagers Overhaul` (Obsidian): foundation → house/bed → schedule → calendar → economy → blueprints → relationships → polish.
 ## Risks / assumptions
-Chunks descarregados, performance, construção autónoma, compatibilidade com a IA vanilla, escolha de versão.
+Unloaded chunks, performance, autonomous construction, compatibility with vanilla villager AI, version choice.

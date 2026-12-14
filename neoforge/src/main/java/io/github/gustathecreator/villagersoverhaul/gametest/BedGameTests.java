@@ -42,10 +42,15 @@ public class BedGameTests {
         Villager a = villager(h, 4, 4);
         Villager b = villager(h, 5, 4);
         h.runAfterDelay(300, () -> {
-            boolean ha = a.getBrain().getMemory(MemoryModuleType.HOME).isPresent();
-            boolean hb = b.getBrain().getMemory(MemoryModuleType.HOME).isPresent();
-            if (ha == hb) {
-                h.fail("expected exactly one villager with HOME, got " + ha + "/" + hb);
+            // count only beds inside this test's area: leftovers of other tests may sit within the search radius
+            var bounds = h.getBounds();
+            long inside = java.util.stream.Stream.of(a, b)
+                    .map(v -> v.getBrain().getMemory(MemoryModuleType.HOME))
+                    .flatMap(java.util.Optional::stream)
+                    .filter(g -> bounds.contains(net.minecraft.world.phys.Vec3.atCenterOf(g.pos())))
+                    .count();
+            if (inside != 1) {
+                h.fail("expected exactly one villager with the test bed as HOME, got " + inside);
             } else {
                 h.succeed();
             }
@@ -91,5 +96,27 @@ public class BedGameTests {
     @GameTest(template = "empty", batch = "work3", timeoutTicks = 200)
     public static void smithHoldsPickaxe(GameTestHelper h) {
         worker(h, net.minecraft.world.entity.npc.VillagerProfession.TOOLSMITH, net.minecraft.world.item.Items.IRON_PICKAXE);
+    }
+
+    @GameTest(template = "empty", batch = "ai1", timeoutTicks = 700)
+    public static void vanillaAiKeepsAssignedBed(GameTestHelper h) {
+        bed(h, new BlockPos(2, 2, 2));
+        Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4); // vanilla AI on
+        h.runAfterDelay(100, () -> {
+            var first = v.getBrain().getMemory(MemoryModuleType.HOME);
+            if (first.isEmpty()) {
+                h.fail("no HOME after 100 ticks");
+                return;
+            }
+            bed(h, new BlockPos(5, 2, 5)); // free bed, nearer to the villager
+            h.runAfterDelay(500, () -> {
+                var later = v.getBrain().getMemory(MemoryModuleType.HOME);
+                if (later.equals(first)) {
+                    h.succeed();
+                } else {
+                    h.fail("HOME changed: " + first + " -> " + later);
+                }
+            });
+        });
     }
 }

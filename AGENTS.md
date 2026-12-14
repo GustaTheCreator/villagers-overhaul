@@ -1,14 +1,14 @@
 # AGENTS.md
 ## Project
-Mod de Minecraft (NeoForge + Fabric) que dá vida aos villagers: nomes, casa/cama próprias, rotinas, calendário e vila que evolui.
+Minecraft mod (NeoForge + Fabric) that brings villagers to life: names, their own house/bed, routines, calendar and a village that evolves.
 ## Commands
-- Install: JDK 21 em `JAVA_HOME` (testado; o JDK 25 do sistema não foi testado); o wrapper `./gradlew` descarrega o resto
-- Run: `./gradlew :neoforge:runClient` (ou `:neoforge:runServer`; a pasta `neoforge/run/` é local e ignorada)
-- Test: `./gradlew build` (must pass before a task is done) + `./gradlew :neoforge:runGameTestServer` (GameTests; fechar antes qualquer runServer, bloqueia o mundo); JUnit em `common`
+- Install: JDK 21 in `JAVA_HOME` (tested; the system JDK 25 has not been tested); the `./gradlew` wrapper downloads the rest
+- Run: `./gradlew :neoforge:runClient` (or `:neoforge:runServer`; the `neoforge/run/` folder is local and ignored)
+- Test: `./gradlew build` (must pass before a task is done) + `./gradlew :neoforge:runGameTestServer` (GameTests; close any runServer first, it locks the world); JUnit in `common`
 ## Conventions
-- Language/stack: Java, Gradle multi-projeto (`common`, `neoforge`; `fabric` entra depois); Minecraft 1.21.1
-- `common` sem imports de NeoForge/Fabric; o loader só regista (entidades, eventos, config, rede, dados).
-- Conteúdo (profissões, rotinas, traços, nomes, blueprints, eventos) em JSON/datapack.
+- Language/stack: Java, multi-project Gradle (`common`, `neoforge`; `fabric` comes later); Minecraft 1.21.1
+- `common` has no NeoForge/Fabric imports; the loader only registers (entities, events, config, networking, data).
+- Content (professions, routines, traits, names, blueprints, events) lives in JSON/datapack.
 - Naming, formatting, dependency rules: follow existing code; TODO
 ## Boundaries
 - Never: commit secrets, edit generated files, add deps without asking

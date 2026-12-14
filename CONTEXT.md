@@ -1,18 +1,18 @@
 # Context
 Updated: 2026-12-14
 ## Goal now
-MVP definido (ver `PRD.md`): nomes, casa/cama próprias e agenda diária com 3 profissões, só NeoForge.
+MVP defined (see `PRD.md`): names, own house/bed and a daily schedule with 3 professions, NeoForge only.
 ## Status (done / in progress / blocked)
-- Done: visão, pilares, arquitetura e decisões iniciais (ver `docs/decisions.md`); nota Obsidian `PersonalProjects/Minecraft/Villagers Overhaul`.
-- Done: passo 1 (scaffold Gradle `common` + `neoforge`, `./gradlew build` OK em JDK 21, mod carrega no servidor NeoForge). Repo privado: https://github.com/GustaTheCreator/villagers-overhaul (branch `main`).
-- Done: passos 3-8 em versão mínima: nomes (CustomName), VillageRegistry, BedAssigner (mixin Villager), WorkTasks (ferramenta + efeitos), config `workTasks`; 6 GameTests + JUnit passam.
-- Done: passo 2 (spike estático, `docs/villager-ai-hooks.md`): com HOME/JOB_SITE atribuídos por nós o vanilla não reivindica outros; mixin de bloqueio provavelmente desnecessário.
+- Done: vision, pillars, architecture and initial decisions (see `docs/decisions.md`); Obsidian note `PersonalProjects/Minecraft/Villagers Overhaul`.
+- Done: step 1 (Gradle scaffold `common` + `neoforge`, `./gradlew build` OK on JDK 21, mod loads on a NeoForge server). Private repo: https://github.com/GustaTheCreator/villagers-overhaul (branch `main`).
+- Done: steps 3-8 in minimal form: names (CustomName), VillageRegistry, BedAssigner (mixin on Villager), WorkTasks (tool + effects), `workTasks` config; 6 GameTests + JUnit pass.
+- Done: step 2 (static spike, `docs/villager-ai-hooks.md`): with HOME/JOB_SITE assigned by us, vanilla does not claim others; a blocking mixin is probably unnecessary.
 ## Next steps
-Plano aprovado em `docs/mvp-plan.md` (passos, casos limite, riscos). Próximo: passo 9 (fecho) e verificações em falta (ver Gotchas). Requer JDK 21 (o JDK 25 do sistema não foi testado).
+Plan approved in `docs/mvp-plan.md` (steps, edge cases, risks). Next: step 9 (closing) and the missing checks (see Gotchas). Requires JDK 21 (the system JDK 25 has not been tested).
 ## Open questions
-- Nenhuma para o MVP.
+- None for the MVP.
 ## Gotchas
-- Simulação só com chunks carregados: é preciso catch-up ao carregar a vila.
-- A IA vanilla gere camas, trabalho e trocas; será preciso substituir partes por mixins/eventos.
-- Por verificar: IA vanilla ligada com cama livre ao lado (os GameTests usam villagers sem IA); persistência após reload; tarefas só testadas com a atividade WORK forçada; sem verificação visual em jogo.
-- Fazendeiro: sem transporte de comida ao celeiro.
+- Simulation runs only with loaded chunks: catch-up is needed when the village loads.
+- Vanilla AI manages beds, work and trades; parts will need replacing through mixins/events.
+- To verify: vanilla AI active with a free bed next to it (the GameTests use villagers without AI); persistence after reload; tasks only tested with the WORK activity forced; no visual check in-game.
+- Farmer: no food transport to the granary.
