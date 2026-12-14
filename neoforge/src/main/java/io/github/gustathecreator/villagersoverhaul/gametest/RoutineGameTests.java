@@ -75,6 +75,22 @@ public class RoutineGameTests {
                 "no village near the villager"));
     }
 
+    @GameTest(template = "empty", batch = "stats1", timeoutTicks = 600)
+    public static void statsCountVillagersBedsAndHomed(GameTestHelper h) {
+        var state = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.EAST);
+        var foot = new BlockPos(2, 2, 2);
+        h.setBlock(foot, state.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+        h.setBlock(foot.east(), state.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
+        h.succeedWhen(() -> {
+            var village = VillageRegistry.get(h.getLevel()).villageAt(v.blockPosition(), VillageRegistry.VILLAGE_RADIUS);
+            h.assertTrue(village != null, "no village");
+            var s = io.github.gustathecreator.villagersoverhaul.village.VillageStats.compute(h.getLevel(), village);
+            h.assertTrue(s.population() >= 1 && s.beds() >= 1 && s.homed() >= 1, "stats " + s);
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

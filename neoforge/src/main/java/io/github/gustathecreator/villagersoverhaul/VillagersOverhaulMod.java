@@ -24,6 +24,24 @@ public class VillagersOverhaulMod {
                 io.github.gustathecreator.villagersoverhaul.village.VillageAnnouncer.update(player);
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
+                e.getDispatcher().register(net.minecraft.commands.Commands.literal("villagers").then(
+                        net.minecraft.commands.Commands.literal("village").executes(ctx -> {
+                            var src = ctx.getSource();
+                            var level = src.getLevel();
+                            var v = io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.get(level)
+                                    .villageAt(net.minecraft.core.BlockPos.containing(src.getPosition()),
+                                            io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.VILLAGE_RADIUS);
+                            if (v == null) {
+                                src.sendFailure(net.minecraft.network.chat.Component.literal("No village here"));
+                                return 0;
+                            }
+                            src.sendSuccess(() -> net.minecraft.network.chat.Component.literal(v.name()), false);
+                            for (String line : io.github.gustathecreator.villagersoverhaul.village.VillageStats.compute(level, v).lines()) {
+                                src.sendSuccess(() -> net.minecraft.network.chat.Component.literal(line), false);
+                            }
+                            return 1;
+                        }))));
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
             if (e.getEntity() instanceof Villager villager) {
                 VillagerNaming.ensureNamed(villager);
