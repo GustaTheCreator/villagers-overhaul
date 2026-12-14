@@ -17,6 +17,12 @@ MVP non-goals: calendar and events, village needs, autonomous construction, rela
 8. Trades by reputation and stock.
 9. Player reputation and memory; rumours; contextual dialogue.
 10. Birth and death configurable.
+11. Shared village state: population, housing, stock, wealth, comfort and security are stored per village (not per villager) and persist.
+12. Village needs: the village computes what it lacks and what it has in surplus from that state.
+13. Trade Board: one in-world screen showing needs, surplus, projects and workforce; the player trades with or donates to the village stock there.
+14. Staged construction: builds from datapack blueprints appear as real in-world projects (preview, missing-material list); the player can bring materials and help finish them.
+15. Unloaded villages keep simulating with abstract catch-up rules (no pathfinding), so calendar, needs and construction progress while away.
+16. The player influences the village through infrastructure and materials, never by micromanaging villagers.
 ## Acceptance criteria
 MVP (requirements 1–4, NeoForge only, Minecraft 1.21.1, 3 professions: farmer, blacksmith, librarian):
 - In an existing vanilla village, each villager receives a name and its own house and bed, and only sleeps there.
