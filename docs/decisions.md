@@ -23,3 +23,4 @@
 2026-12-14 — One multi-module repo (common + loaders), one branch per Minecraft version; no repo per loader — avoids duplicating logic; mod renamed without 'neoforge' in the title
 2026-12-14 — Visible MVP tasks = tool in hand + particles/sounds at the workstation (no farmer food transport) — minimal version verifiable by GameTest; transport deferred
 2026-12-14 — All repo docs, code and commits in English — requested by the owner
+2026-12-14 — License MIT; repo prepared for public release (commit author email rewritten to GitHub noreply) — most common permissive choice for mods, no copied GPL code

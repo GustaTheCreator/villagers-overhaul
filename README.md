@@ -6,7 +6,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 
 - **Names:** every villager gets a persistent name, unique among nearby villagers.
 - **Own bed:** every villager claims a bed and keeps it; vanilla no longer swaps it. If the bed is destroyed or the villager dies, the claim is released.
-- **Visible work:** farmers, librarians and smiths (armorer, weaponsmith, toolsmith) hold the tool of their trade and show particles and sounds at their workstation.
+- **Visible work:** farmers, librarians and smiths (armorer, weaponsmith, toolsmith) hold the tool of their trade and show particles and sounds at their workstation. Farmers carry surplus crops to the nearest barrel or chest.
 
 Out of scope for the MVP: calendar, village needs, autonomous building, reputation-based trading (see `PRD.md`).
 
@@ -31,6 +31,10 @@ Requires **JDK 21** in `JAVA_HOME` (JDK 25 does not work with the wrapper's Grad
 
 Layout: `common/` (logic and mixins, vanilla code only) and `neoforge/` (registration, config, GameTests). See `ARCHITECTURE.md` for details, `docs/mvp-plan.md` for the plan and `docs/villager-ai-hooks.md` for how vanilla villager AI is hooked.
 
+## Status
+
+Early development: the MVP above works on NeoForge for Minecraft 1.21.1 and is covered by JUnit tests and GameTests, but it has not had much play-testing yet. Expect rough edges. Issues and ideas are welcome.
+
 ## License
 
-Undecided (all rights reserved for now).
+[MIT](LICENSE). The project layout is based on the [MultiLoader-Template](https://github.com/jaredlll08/MultiLoader-Template) (CC0).
