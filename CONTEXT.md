@@ -14,5 +14,5 @@ Plan approved in `docs/mvp-plan.md` (steps, edge cases, risks). Next: post-MVP (
 ## Gotchas
 - Simulation runs only with loaded chunks: catch-up is needed when the village loads.
 - Vanilla AI manages beds, work and trades; parts will need replacing through mixins/events.
-- To verify: no visual check in-game of the work effects (needs `runClient`).
+- Work effects (tools, particles) verified in a real NeoForge client via Docker + HeadlessMc on 2026-12-14 (farmer hoe + green particles, librarian book, smith pickaxe + flame/smoke); no sound check (the container has no audio).
 - Job sites: one villager per workstation (SiteAssigner).
