@@ -38,3 +38,4 @@
 2026-12-14 — Town Hall stock = container next to the board (build sites draw from it); catch-up = apply capped elapsed time on load; custom locations marked by wand/marker block, box first
 2026-12-14 — Village statistics are a pure VillageStats snapshot (population, beds, homed, shortage) shown by /villagers village now and by the Town Hall board later — one source for both views
 2026-12-14 — Calendar is pure (Calendar.at from world dayTime, 7-day week, 28-day month, 12 months, configurable; month names fixed list) — dayTime follows sleeping, no extra saved state
+2026-12-14 — Village stock is virtual per village (VillageStock in VillageRegistry, keyed by centre); needs derive from stats+stock (VillageNeeds); real container/board block is an open decision (docs/open-decisions.md)

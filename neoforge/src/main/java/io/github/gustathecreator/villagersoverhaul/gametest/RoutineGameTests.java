@@ -91,6 +91,17 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "stock1", timeoutTicks = 100)
+    public static void stockPersists(GameTestHelper h) {
+        var level = h.getLevel();
+        var reg = new VillageRegistry();
+        var v = reg.villageFor(level, h.absolutePos(new BlockPos(1, 2, 1)));
+        reg.stockOf(v).add("minecraft:bread", 7);
+        var back = VillageRegistry.load(reg.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
+        h.assertTrue(back.stockOf(v).count("minecraft:bread") == 7, "stock lost on save and load");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

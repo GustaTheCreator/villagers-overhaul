@@ -25,6 +25,7 @@ public final class VillageRegistry extends SavedData {
     public final ClaimTable beds = new ClaimTable();
     public final ClaimTable sites = new ClaimTable();
     public final List<Village> villages = new ArrayList<>();
+    private final java.util.Map<Long, VillageStock> stocks = new java.util.HashMap<>();
 
     /** Horizontal distance from a village centre within which a position belongs to that village. */
     public static final int VILLAGE_RADIUS = 80;
@@ -42,6 +43,12 @@ public final class VillageRegistry extends SavedData {
                 .filter(p -> beds.isFree(p.asLong()))
                 .sorted(java.util.Comparator.comparingDouble(p -> p.distSqr(center)))
                 .toList();
+    }
+
+    /** The shared stock of a village, created empty on first use. */
+    public VillageStock stockOf(Village village) {
+        setDirty();
+        return stocks.computeIfAbsent(village.center().asLong(), k -> new VillageStock());
     }
 
     /** Nearest village whose centre is within {@code radius} blocks (horizontally), or null. */
@@ -95,6 +102,9 @@ public final class VillageRegistry extends SavedData {
             list.add(c);
         }
         tag.put("villages", list);
+        CompoundTag st = new CompoundTag();
+        stocks.forEach((k, v) -> st.put(Long.toString(k), v.save()));
+        tag.put("stocks", st);
         return tag;
     }
 
@@ -105,6 +115,10 @@ public final class VillageRegistry extends SavedData {
         for (Tag t : tag.getList("villages", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             r.villages.add(new Village(BlockPos.of(c.getLong("center")), c.getString("name")));
+        }
+        CompoundTag st = tag.getCompound("stocks");
+        for (String k : st.getAllKeys()) {
+            r.stocks.put(Long.parseLong(k), VillageStock.load(st.getCompound(k)));
         }
         return r;
     }
