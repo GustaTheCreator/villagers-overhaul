@@ -45,3 +45,4 @@
 2026-12-14 — Reputation is per village overall (not per player-and-village) for now; prices should follow it and stock — pricing hook still to build
 2026-12-14 — Family/traits are not a priority (user)
 2026-12-14 — Town Hall board = own block (TownHallBoardBlock) opening a server-side 3x9 ChestMenu (post-its = named paper; works on a vanilla client, no client code); a chest on its side is the village storage, read on demand (BoardStock.view = virtual stock + chest); shift-click donates — cheapest option that still gives a clickable board
+2026-12-14 — Reputation = donated items / 8 (per village, stored as the donated count); trade discount min(rep/10, 25)% of the first cost, and edible offers cost more (+25%, min 1) while the village is short of food — applied by a Villager.updateSpecialPrices mixin (vanilla resets it when the trade ends). Nothing lowers reputation yet

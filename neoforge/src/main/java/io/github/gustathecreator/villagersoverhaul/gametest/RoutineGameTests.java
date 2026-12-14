@@ -175,6 +175,23 @@ public class RoutineGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "price1", timeoutTicks = 100)
+    public static void foodCostsMoreWhileTheVillageIsShortOfFood(GameTestHelper h) {
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
+        v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER).setLevel(1));
+        h.runAfterDelay(60, () -> {
+            var player = h.makeMockServerPlayerInLevel();
+            var offer = java.util.Optional.of(new net.minecraft.world.item.trading.MerchantOffer(
+                    new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 1), new net.minecraft.world.item.ItemStack(Items.BREAD, 6), 16, 2, 0.05f));
+            v.getOffers().add(offer.get());
+            int before = offer.get().getCostA().getCount();
+            v.mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            int after = offer.get().getCostA().getCount();
+            h.assertTrue(after == before + 1, "bread cost " + before + " -> " + after + ", trading=" + v.isTrading());
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

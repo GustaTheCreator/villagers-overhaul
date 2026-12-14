@@ -24,6 +24,11 @@ public abstract class VillagerMixin {
         VillageMembership.update((Villager) (Object) this);
     }
 
+    @Inject(method = "updateSpecialPrices", at = @At("TAIL"))
+    private void villagersoverhaul$prices(net.minecraft.world.entity.player.Player player, CallbackInfo ci) {
+        io.github.gustathecreator.villagersoverhaul.village.Pricing.apply((Villager) (Object) this);
+    }
+
     @Inject(method = "die", at = @At("HEAD"))
     private void villagersoverhaul$die(DamageSource source, CallbackInfo ci) {
         BedAssigner.release((Villager) (Object) this);

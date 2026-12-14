@@ -26,6 +26,7 @@ public final class VillageRegistry extends SavedData {
     public final ClaimTable sites = new ClaimTable();
     public final List<Village> villages = new ArrayList<>();
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
+    private final java.util.Map<Long, Long> donated = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowthCheck = new java.util.HashMap<>(); // not saved: only limits checks to one per day
@@ -59,6 +60,16 @@ public final class VillageRegistry extends SavedData {
     public BlockPos boardOf(Village village) {
         Long p = boards.get(village.center().asLong());
         return p == null ? null : BlockPos.of(p);
+    }
+
+    /** Items players have donated to the village so far; reputation derives from it. */
+    public long donated(Village village) {
+        return donated.getOrDefault(village.center().asLong(), 0L);
+    }
+
+    public void addDonation(Village village, int items) {
+        donated.merge(village.center().asLong(), (long) items, Long::sum);
+        setDirty();
     }
 
     /** True once per Minecraft day per village. */
@@ -146,6 +157,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag bd = new CompoundTag();
         boards.forEach((k, v) -> bd.putLong(Long.toString(k), v));
         tag.put("boards", bd);
+        CompoundTag dn = new CompoundTag();
+        donated.forEach((k, v) -> dn.putLong(Long.toString(k), v));
+        tag.put("donated", dn);
         ListTag locs = new ListTag();
         for (var l : locations) {
             CompoundTag c = new CompoundTag();
@@ -169,6 +183,10 @@ public final class VillageRegistry extends SavedData {
             CompoundTag c = (CompoundTag) t;
             int[] b = c.getIntArray("box");
             r.locations.add(new io.github.gustathecreator.villagersoverhaul.location.Location(c.getString("type"), b[0], b[1], b[2], b[3], b[4], b[5]));
+        }
+        CompoundTag dn = tag.getCompound("donated");
+        for (String k : dn.getAllKeys()) {
+            r.donated.put(Long.parseLong(k), dn.getLong(k));
         }
         CompoundTag bd = tag.getCompound("boards");
         for (String k : bd.getAllKeys()) {

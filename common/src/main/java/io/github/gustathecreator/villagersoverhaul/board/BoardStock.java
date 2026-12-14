@@ -61,6 +61,7 @@ public final class BoardStock {
             reg.stockOf(village).add(BuiltInRegistries.ITEM.getKey(rest.getItem()).toString(), rest.getCount());
         }
         stack.setCount(0);
+        reg.addDonation(village, total);
         return total;
     }
 

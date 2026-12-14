@@ -69,7 +69,8 @@ final class VillagerCommands {
         stats.lines().forEach(line -> say(c, line));
         say(c, "Stock: " + stock.view());
         var needs = VillageNeeds.of(stats, stock);
-        return say(c, "Needs: " + (needs.isEmpty() ? "none" : needs));
+        say(c, "Needs: " + (needs.isEmpty() ? "none" : needs));
+        return say(c, "Reputation: " + io.github.gustathecreator.villagersoverhaul.village.Pricing.reputation(VillageRegistry.get(level).donated(v)));
     }
 
     /** Stand-in for the Town Hall board: hands the held stack to the village stock. */
@@ -83,6 +84,7 @@ final class VillagerCommands {
         int n = held.getCount();
         VillageRegistry.get(c.getSource().getLevel()).stockOf(v).add(BuiltInRegistries.ITEM.getKey(held.getItem()).toString(), n);
         held.setCount(0);
+        VillageRegistry.get(c.getSource().getLevel()).addDonation(v, n);
         return say(c, "Donated " + n + " to " + v.name());
     }
 
