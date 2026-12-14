@@ -6,5 +6,9 @@ public final class Settings {
     public static volatile boolean routineTasks = true;
     public static volatile boolean announceVillage = true;
 
+    public static volatile int daysPerWeek = 7;
+    public static volatile int daysPerMonth = 28;
+    public static volatile int monthsPerYear = 12;
+
     private Settings() {}
 }

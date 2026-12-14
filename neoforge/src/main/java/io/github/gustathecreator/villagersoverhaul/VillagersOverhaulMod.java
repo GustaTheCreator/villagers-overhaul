@@ -25,8 +25,14 @@ public class VillagersOverhaulMod {
             }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent e) ->
-                e.getDispatcher().register(net.minecraft.commands.Commands.literal("villagers").then(
-                        net.minecraft.commands.Commands.literal("village").executes(ctx -> {
+                e.getDispatcher().register(net.minecraft.commands.Commands.literal("villagers")
+                        .then(net.minecraft.commands.Commands.literal("date").executes(ctx -> {
+                            var d = io.github.gustathecreator.villagersoverhaul.calendar.Calendar.at(ctx.getSource().getLevel().getDayTime(),
+                                    Settings.daysPerWeek, Settings.daysPerMonth, Settings.monthsPerYear);
+                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(d.toString()), false);
+                            return 1;
+                        }))
+                        .then(net.minecraft.commands.Commands.literal("village").executes(ctx -> {
                             var src = ctx.getSource();
                             var level = src.getLevel();
                             var v = io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.get(level)

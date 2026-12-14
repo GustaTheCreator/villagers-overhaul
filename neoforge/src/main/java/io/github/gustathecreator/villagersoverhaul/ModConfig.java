@@ -14,6 +14,12 @@ final class ModConfig {
             B.comment("Villagers eat at breakfast and dinner and chat while the village socialises").define("routineTasks", true);
     private static final ModConfigSpec.BooleanValue ANNOUNCE_VILLAGE =
             B.comment("Show the village name as a title when a player enters a village").define("announceVillage", true);
+    private static final ModConfigSpec.IntValue DAYS_PER_WEEK =
+            B.comment("Minecraft days in a calendar week").defineInRange("daysPerWeek", 7, 1, 100);
+    private static final ModConfigSpec.IntValue DAYS_PER_MONTH =
+            B.comment("Minecraft days in a calendar month").defineInRange("daysPerMonth", 28, 1, 1000);
+    private static final ModConfigSpec.IntValue MONTHS_PER_YEAR =
+            B.comment("Months in a calendar year").defineInRange("monthsPerYear", 12, 1, 100);
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -25,6 +31,9 @@ final class ModConfig {
                 Settings.workTasks = WORK_TASKS.get();
                 Settings.routineTasks = ROUTINE_TASKS.get();
                 Settings.announceVillage = ANNOUNCE_VILLAGE.get();
+                Settings.daysPerWeek = DAYS_PER_WEEK.get();
+                Settings.daysPerMonth = DAYS_PER_MONTH.get();
+                Settings.monthsPerYear = MONTHS_PER_YEAR.get();
             }
         });
     }
