@@ -166,4 +166,25 @@ public class BedGameTests {
             }
         });
     }
+
+    /** Real schedule, vanilla AI on: farmer finds the composter, works, and hauls surplus to the barrel. */
+    @GameTest(template = "empty", batch = "sched1", timeoutTicks = 3000)
+    public static void farmerFollowsRealScheduleAndHauls(GameTestHelper h) {
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 8; z++) {
+                h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        h.setBlock(new BlockPos(2, 2, 2), net.minecraft.world.level.block.Blocks.COMPOSTER);
+        BlockPos barrel = new BlockPos(6, 2, 6);
+        h.setBlock(barrel, net.minecraft.world.level.block.Blocks.BARREL);
+        h.getLevel().setDayTime(3000); // inside the WORK window (2000-9000)
+        Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4);
+        v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT, 12));
+        h.succeedWhen(() -> {
+            var be = (net.minecraft.world.Container) h.getLevel().getBlockEntity(h.absolutePos(barrel));
+            h.assertTrue(v.getVillagerData().getProfession() == net.minecraft.world.entity.npc.VillagerProfession.FARMER, "not a farmer yet");
+            h.assertTrue(be.countItem(net.minecraft.world.item.Items.WHEAT) > 0, "nothing hauled yet");
+        });
+    }
 }
