@@ -116,8 +116,102 @@ public class BedGameTests {
         });
     }
 
+    private static Villager jobber(GameTestHelper h, int x, net.minecraft.world.entity.npc.VillagerProfession prof, BlockPos site) {
+        Villager v = villager(h, x, 4);
+        v.setVillagerData(v.getVillagerData().setProfession(prof));
+        v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(site)));
+        return v;
+    }
+
+    private static io.github.gustathecreator.villagersoverhaul.village.VillageRegistry reg(GameTestHelper h) {
+        return io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.get(h.getLevel());
+    }
+
+    @GameTest(template = "empty", batch = "site1", timeoutTicks = 400)
+    public static void twoFarmersOneComposterOnlyOneJobSite(GameTestHelper h) {
+        BlockPos site = new BlockPos(2, 2, 2);
+        h.setBlock(site, Blocks.COMPOSTER);
+        var farmer = net.minecraft.world.entity.npc.VillagerProfession.FARMER;
+        Villager a = jobber(h, 4, farmer, site);
+        Villager b = jobber(h, 5, farmer, site);
+        h.runAfterDelay(200, () -> {
+            long n = java.util.stream.Stream.of(a, b).filter(v -> v.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent()).count();
+            h.assertTrue(n == 1, "expected exactly one villager to keep the job site, got " + n);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "site2", timeoutTicks = 400)
+    public static void removedWorkBlockReleasesJobSite(GameTestHelper h) {
+        BlockPos site = new BlockPos(2, 2, 2);
+        h.setBlock(site, Blocks.COMPOSTER);
+        Villager v = jobber(h, 4, net.minecraft.world.entity.npc.VillagerProfession.FARMER, site);
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(reg(h).sites.ownerOf(h.absolutePos(site).asLong()) != null, "site not claimed");
+            h.setBlock(site, Blocks.AIR);
+            h.runAfterDelay(100, () -> {
+                h.assertTrue(v.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty(), "JOB_SITE kept after block removal");
+                h.assertTrue(reg(h).sites.ownerOf(h.absolutePos(site).asLong()) == null, "claim not released");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "site3", timeoutTicks = 500)
+    public static void professionChangeReleasesOldSiteKeepsBedAndName(GameTestHelper h) {
+        bed(h, new BlockPos(2, 2, 6));
+        BlockPos site = new BlockPos(2, 2, 2);
+        h.setBlock(site, Blocks.COMPOSTER);
+        Villager v = jobber(h, 4, net.minecraft.world.entity.npc.VillagerProfession.FARMER, site);
+        h.runAfterDelay(100, () -> {
+            var name = v.getCustomName();
+            var home = v.getBrain().getMemory(MemoryModuleType.HOME);
+            h.assertTrue(name != null && home.isPresent(), "setup: name=" + name + " home=" + home);
+            h.assertTrue(reg(h).sites.ownerOf(h.absolutePos(site).asLong()) != null, "site not claimed");
+            v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN));
+            h.runAfterDelay(100, () -> {
+                h.assertTrue(v.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty(), "old JOB_SITE kept");
+                h.assertTrue(reg(h).sites.ownerOf(h.absolutePos(site).asLong()) == null, "old site claim not released");
+                h.assertTrue(name.equals(v.getCustomName()) && home.equals(v.getBrain().getMemory(MemoryModuleType.HOME)), "name or bed lost");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "edge3", timeoutTicks = 900)
+    public static void occupiedBedDoesNotCostTheVillagerItsHome(GameTestHelper h) {
+        BlockPos foot = new BlockPos(2, 2, 2);
+        bed(h, foot);
+        Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4); // vanilla AI on: it reacts to an occupied bed
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(v.getBrain().getMemory(MemoryModuleType.HOME).isPresent(), "no HOME at start");
+            setOccupied(h, foot, true);
+            h.runAfterDelay(300, () -> {
+                setOccupied(h, foot, false);
+                h.runAfterDelay(300, () -> {
+                    h.assertTrue(v.getBrain().getMemory(MemoryModuleType.HOME).isPresent(), "HOME lost after the bed was occupied");
+                    h.assertTrue(reg(h).beds.ownedBy(v.getUUID()).size() == 1, "claim lost");
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    private static void setOccupied(GameTestHelper h, BlockPos foot, boolean on) {
+        for (BlockPos p : new BlockPos[] {foot, foot.east()}) {
+            h.setBlock(p, h.getBlockState(p).setValue(BedBlock.OCCUPIED, on));
+        }
+    }
+
     private static void worker(GameTestHelper h, net.minecraft.world.entity.npc.VillagerProfession prof, net.minecraft.world.item.Item tool) {
-        BlockPos site = new BlockPos(3, 2, 3);
+        for (int x = 2; x <= 4; x++) {
+            for (int z = 1; z <= 3; z++) {
+                h.setBlock(new BlockPos(x, 1, z), Blocks.STONE); // floor: the empty template has none
+            }
+        }
+        BlockPos site = new BlockPos(3, 2, 1); // a real workstation: SiteAssigner drops a JOB_SITE that is not one
+        h.setBlock(site, prof == net.minecraft.world.entity.npc.VillagerProfession.FARMER ? Blocks.COMPOSTER
+                : prof == net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN ? Blocks.LECTERN : Blocks.SMITHING_TABLE);
         Villager v = villager(h, 3, 3);
         v.setVillagerData(v.getVillagerData().setProfession(prof));
         v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(site)));
@@ -169,10 +263,11 @@ public class BedGameTests {
         }
         BlockPos barrel = new BlockPos(4, 2, 3);
         h.setBlock(barrel, net.minecraft.world.level.block.Blocks.BARREL);
+        h.setBlock(new BlockPos(3, 2, 1), Blocks.COMPOSTER);
         Villager v = villager(h, 3, 3);
         v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER));
         v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT, 12));
-        v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(new BlockPos(3, 2, 3))));
+        v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(new BlockPos(3, 2, 1))));
         v.getBrain().setActiveActivityIfPossible(net.minecraft.world.entity.schedule.Activity.WORK);
         h.succeedWhen(() -> {
             var be = (net.minecraft.world.Container) h.getLevel().getBlockEntity(h.absolutePos(barrel));
