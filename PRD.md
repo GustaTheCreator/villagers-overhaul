@@ -23,6 +23,10 @@ MVP non-goals: calendar and events, village needs, autonomous construction, rela
 14. Staged construction: builds from datapack blueprints appear as real in-world projects (preview, missing-material list); the player can bring materials and help finish them.
 15. Unloaded villages keep simulating with abstract catch-up rules (no pathfinding), so calendar, needs and construction progress while away.
 16. The player influences the village through infrastructure and materials, never by micromanaging villagers.
+17. Custom areas: the player can define a location (house, workplace, market, park, tavern, town square) and villagers use it. Types are data-driven.
+18. The daily routine includes visiting markets, parks, the tavern and the town square when the village has them.
+19. Construction is terrain-aware (placement adapts to slope and obstacles) and biome-aware (blueprint materials and style per biome).
+20. Repair and recovery: damaged buildings are repaired and interrupted or failed construction resumes or is cleaned up.
 ## Acceptance criteria
 MVP (requirements 1–4, NeoForge only, Minecraft 1.21.1, 3 professions: farmer, blacksmith, librarian):
 - In an existing vanilla village, each villager receives a name and its own house and bed, and only sleeps there.

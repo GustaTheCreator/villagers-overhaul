@@ -5,3 +5,4 @@ Inspired by the Live Villages mod (concepts only, nothing copied).
 - Renovate damaged vanilla buildings instead of only adding new ones.
 - Trade Board detail: routes status and per-profession support, shown beside needs and projects.
 - Build sites track blockers (missing material, obstructed block) and show them in the Trade Board.
+- Farm scaling: number and size of fields follows village population and food demand.
