@@ -18,8 +18,8 @@ MVP non-goals: calendar and events, village needs, autonomous construction, rela
 9. Player reputation and memory; rumours; contextual dialogue.
 10. Birth and death configurable.
 11. Shared village state: population, housing, stock, wealth, comfort and security are stored per village (not per villager) and persist.
-12. Village needs: the village computes what it lacks and what it has in surplus from that state.
-13. Trade Board: one in-world screen showing needs, surplus, projects and workforce; the player trades with or donates to the village stock there.
+12. Town Hall board: shows the village statistics (population, housing, stock, wealth, comfort, security), what it lacks, its surplus, projects and workforce.
+13. The player trades with and donates to the village stock at the Town Hall board.
 14. Staged construction: builds from datapack blueprints appear as real in-world projects (preview, missing-material list); the player can bring materials and help finish them.
 15. Unloaded villages keep simulating with abstract catch-up rules (no pathfinding), so calendar, needs and construction progress while away.
 16. The player influences the village through infrastructure and materials, never by micromanaging villagers.
