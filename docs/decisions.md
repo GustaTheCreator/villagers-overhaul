@@ -22,3 +22,4 @@
 2026-12-14 — VillageRegistry guarda só claims (cama/posto → dono); camas vanilla são descobertas por varrimento de POIs, não copiadas — evita estado duplicado que dessincroniza quando o jogador parte camas
 2026-12-14 — Um repo multi-módulo (common + loaders), um branch por versão do Minecraft; sem repo por loader — evita duplicar lógica; mod renomeado sem 'neoforge' no título
 2026-12-14 — Tarefas visíveis do MVP = ferramenta na mão + partículas/sons no posto (sem transporte de comida do fazendeiro) — versão mínima verificável por GameTest; transporte fica para depois
+2026-12-14 — README em inglês; docs internos (PRD, plano, contexto) em pt-PT — README é a face pública do repo

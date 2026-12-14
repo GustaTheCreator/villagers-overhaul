@@ -1,36 +1,36 @@
 # Villagers Overhaul
 
-Mod de Minecraft 1.21.1 (NeoForge; Fabric depois) que dá vida aos villagers, inspirado em Skyrim e Red Dead Redemption 2.
+A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, inspired by Skyrim and Red Dead Redemption 2.
 
-## O que faz (MVP)
+## What it does (MVP)
 
-- **Nomes:** cada villager recebe um nome persistente, único na vizinhança.
-- **Cama própria:** cada villager reivindica uma cama e mantém-na; o vanilla não lha troca. Se a cama for partida ou o villager morrer, a posse é libertada.
-- **Trabalho visível:** agricultor, bibliotecário e ferreiro (armeiro, ferreiro de armas e de ferramentas) seguram a ferramenta do ofício e mostram partículas e sons junto ao posto.
+- **Names:** every villager gets a persistent name, unique among nearby villagers.
+- **Own bed:** every villager claims a bed and keeps it; vanilla no longer swaps it. If the bed is destroyed or the villager dies, the claim is released.
+- **Visible work:** farmers, librarians and smiths (armorer, weaponsmith, toolsmith) hold the tool of their trade and show particles and sounds at their workstation.
 
-Fora do MVP: calendário, necessidades da vila, construção autónoma, comércio por reputação (ver `PRD.md`).
+Out of scope for the MVP: calendar, village needs, autonomous building, reputation-based trading (see `PRD.md`, in Portuguese).
 
-## Configuração
+## Configuration
 
-Ficheiro `villagers_overhaul-common.toml`:
+File `villagers_overhaul-common.toml`:
 
-| Opção | Por omissão | Efeito |
+| Option | Default | Effect |
 |---|---|---|
-| `workTasks` | `true` | Liga ou desliga as tarefas visíveis de trabalho |
+| `workTasks` | `true` | Enables or disables the visible work tasks |
 
-## Desenvolvimento
+## Development
 
-Requer **JDK 21** em `JAVA_HOME` (o JDK 25 não funciona com o Gradle 8.10 do wrapper).
+Requires **JDK 21** in `JAVA_HOME` (JDK 25 does not work with the wrapper's Gradle 8.10).
 
 ```
-./gradlew build                          # compila e corre os testes JUnit
-./gradlew :neoforge:runGameTestServer    # GameTests (atribuição de camas, tarefas de trabalho)
-./gradlew :neoforge:runClient            # cliente de desenvolvimento
-./gradlew :neoforge:runServer            # servidor de desenvolvimento
+./gradlew build                          # compile and run the JUnit tests
+./gradlew :neoforge:runGameTestServer    # GameTests (bed assignment, work tasks)
+./gradlew :neoforge:runClient            # development client
+./gradlew :neoforge:runServer            # development server
 ```
 
-Estrutura: `common/` (lógica e mixins, só código vanilla), `neoforge/` (registo, config e GameTests). Detalhes em `ARCHITECTURE.md`; o plano em `docs/mvp-plan.md`; como a IA vanilla é interceptada em `docs/villager-ai-hooks.md`.
+Layout: `common/` (logic and mixins, vanilla code only) and `neoforge/` (registration, config, GameTests). See `ARCHITECTURE.md` for details, `docs/mvp-plan.md` for the plan and `docs/villager-ai-hooks.md` for how vanilla villager AI is hooked. Project docs are written in Portuguese; code and commits are in English.
 
-## Licença
+## License
 
-Por decidir (por agora, todos os direitos reservados).
+Undecided (all rights reserved for now).
