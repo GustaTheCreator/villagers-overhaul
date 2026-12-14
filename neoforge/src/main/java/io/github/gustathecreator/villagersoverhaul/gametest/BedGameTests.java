@@ -74,6 +74,48 @@ public class BedGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "edge1", timeoutTicks = 500)
+    public static void brokenBedIsReplacedByFreeBed(GameTestHelper h) {
+        BlockPos first = new BlockPos(2, 2, 2);
+        bed(h, first);
+        Villager v = villager(h, 4, 4);
+        h.runAfterDelay(100, () -> {
+            var home = v.getBrain().getMemory(MemoryModuleType.HOME);
+            if (home.isEmpty() || !home.get().pos().equals(h.absolutePos(first)) && !home.get().pos().equals(h.absolutePos(first.east()))) {
+                h.fail("no HOME on first bed: " + home);
+                return;
+            }
+            BlockPos second = new BlockPos(2, 2, 6);
+            bed(h, second);
+            h.setBlock(first, Blocks.AIR);
+            h.setBlock(first.east(), Blocks.AIR);
+            h.runAfterDelay(200, () -> {
+                var later = v.getBrain().getMemory(MemoryModuleType.HOME);
+                h.assertTrue(later.isPresent() && (later.get().pos().equals(h.absolutePos(second)) || later.get().pos().equals(h.absolutePos(second.east()))),
+                        "expected HOME on the second bed, got " + later);
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "edge2", timeoutTicks = 500)
+    public static void deadVillagerFreesBed(GameTestHelper h) {
+        bed(h, new BlockPos(2, 2, 2));
+        Villager a = villager(h, 4, 4);
+        h.runAfterDelay(100, () -> {
+            if (a.getBrain().getMemory(MemoryModuleType.HOME).isEmpty()) {
+                h.fail("first villager got no HOME");
+                return;
+            }
+            Villager b = villager(h, 5, 4);
+            a.kill();
+            h.runAfterDelay(200, () -> {
+                h.assertTrue(b.getBrain().getMemory(MemoryModuleType.HOME).isPresent(), "second villager did not inherit the freed bed");
+                h.succeed();
+            });
+        });
+    }
+
     private static void worker(GameTestHelper h, net.minecraft.world.entity.npc.VillagerProfession prof, net.minecraft.world.item.Item tool) {
         BlockPos site = new BlockPos(3, 2, 3);
         Villager v = villager(h, 3, 3);

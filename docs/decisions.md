@@ -24,3 +24,5 @@
 2026-12-14 — Visible MVP tasks = tool in hand + particles/sounds at the workstation (no farmer food transport) — minimal version verifiable by GameTest; transport deferred
 2026-12-14 — All repo docs, code and commits in English — requested by the owner
 2026-12-14 — License MIT; repo prepared for public release (commit author email rewritten to GitHub noreply) — most common permissive choice for mods, no copied GPL code
+2026-12-14 — BedAssigner drops a claim and HOME as soon as the bed block is gone, not waiting for vanilla to clear HOME — verified by GameTest brokenBedIsReplacedByFreeBed (fails without the fix)
+2026-12-14 — Keep the MultiLoader-Template (common + loader modules) instead of Architectury; vault modding notes: events before mixins, no client classes in common, 1.21 API names (fromNamespaceAndPath) checked clean

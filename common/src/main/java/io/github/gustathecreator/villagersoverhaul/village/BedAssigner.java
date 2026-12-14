@@ -39,9 +39,13 @@ public final class BedAssigner {
                 return;
             }
             if (owner.equals(id)) {
-                return;
+                if (poi.existsAtPosition(PoiTypes.HOME, home.get().pos())) {
+                    return;
+                }
+                reg.beds.release(p); // bed destroyed: drop it now, do not wait for vanilla to clear HOME
+                reg.setDirty();
             }
-            brain.eraseMemory(MemoryModuleType.HOME); // someone else owns it; do not release their ticket
+            brain.eraseMemory(MemoryModuleType.HOME); // lost bed, or someone else owns it; do not release their ticket
         } else if (home.isPresent()) {
             brain.eraseMemory(MemoryModuleType.HOME);
         }
