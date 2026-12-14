@@ -2,11 +2,11 @@
 ## Project
 Mod de Minecraft (NeoForge + Fabric) que dá vida aos villagers: nomes, casa/cama próprias, rotinas, calendário e vila que evolui.
 ## Commands
-- Install: TODO
-- Run: TODO
-- Test: TODO   (must pass before a task is done)
+- Install: JDK 21 em `JAVA_HOME` (testado; o JDK 25 do sistema não foi testado); o wrapper `./gradlew` descarrega o resto
+- Run: `./gradlew :neoforge:runClient` (ou `:neoforge:runServer`; a pasta `neoforge/run/` é local e ignorada)
+- Test: `./gradlew build` (must pass before a task is done); testes JUnit em `common` ainda por criar
 ## Conventions
-- Language/stack: Java, Gradle multi-projeto (`common`, `neoforge`, `fabric`); Minecraft 1.21.1
+- Language/stack: Java, Gradle multi-projeto (`common`, `neoforge`; `fabric` entra depois); Minecraft 1.21.1
 - `common` sem imports de NeoForge/Fabric; o loader só regista (entidades, eventos, config, rede, dados).
 - Conteúdo (profissões, rotinas, traços, nomes, blueprints, eventos) em JSON/datapack.
 - Naming, formatting, dependency rules: follow existing code; TODO
