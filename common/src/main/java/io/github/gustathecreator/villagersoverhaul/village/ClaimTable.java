@@ -28,6 +28,10 @@ public final class ClaimTable {
         return owners.get(pos);
     }
 
+    public List<Long> ownedBy(UUID owner) {
+        return owners.entrySet().stream().filter(e -> e.getValue().equals(owner)).map(Map.Entry::getKey).toList();
+    }
+
     public boolean isFree(long pos) {
         return !owners.containsKey(pos);
     }

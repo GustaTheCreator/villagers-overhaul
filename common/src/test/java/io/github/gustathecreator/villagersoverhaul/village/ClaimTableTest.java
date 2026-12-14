@@ -35,4 +35,12 @@ class ClaimTableTest {
         assertTrue(t.isFree(1));
         assertFalse(t.isFree(2));
     }
+
+    @Test
+    void ownedByListsOnlyOwnersClaims() {
+        ClaimTable t = new ClaimTable();
+        t.claim(1, a);
+        t.claim(2, b);
+        assertEquals(java.util.List.of(1L), t.ownedBy(a));
+    }
 }
