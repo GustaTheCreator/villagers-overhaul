@@ -33,6 +33,33 @@ public final class VillagerNaming {
         villager.setCustomName(Component.literal(NameGenerator.generate(seed, pool(), taken)));
     }
 
+    /**
+     * Villagers that load in the same tick cannot see each other's names in {@link #ensureNamed}, so two can end up
+     * with the same one. Later, when all are loaded, the one with the higher UUID takes a new name. Names given by
+     * players (not from our pool) are never touched.
+     */
+    public static void fixDuplicate(Villager villager) {
+        if (villager.level().isClientSide() || !villager.hasCustomName()) {
+            return;
+        }
+        String mine = villager.getCustomName().getString();
+        if (!pool().contains(mine.replaceFirst(" [IVXLCDM]+$", ""))) {
+            return;
+        }
+        Set<String> taken = new HashSet<>();
+        boolean clash = false;
+        for (Villager other : villager.level().getEntitiesOfClass(Villager.class, villager.getBoundingBox().inflate(NEIGHBOUR_RADIUS))) {
+            if (other != villager && other.hasCustomName()) {
+                String name = other.getCustomName().getString();
+                taken.add(name);
+                clash |= name.equals(mine) && other.getUUID().compareTo(villager.getUUID()) < 0;
+            }
+        }
+        if (clash) {
+            villager.setCustomName(Component.literal(NameGenerator.generate(villager.getUUID().getLeastSignificantBits(), pool(), taken)));
+        }
+    }
+
     private static List<String> pool() {
         if (pool == null) {
             try (var in = VillagerNaming.class.getResourceAsStream("/data/" + Constants.MOD_ID + "/names.json")) {

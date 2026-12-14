@@ -74,4 +74,25 @@ public class RoutineGameTests {
         h.succeedWhen(() -> h.assertTrue(VillageRegistry.get(h.getLevel()).villageAt(v.blockPosition(), VillageRegistry.VILLAGE_RADIUS) != null,
                 "no village near the villager"));
     }
+
+    @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
+    public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
+        Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
+        Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
+        a.setCustomName(net.minecraft.network.chat.Component.literal("Wren"));
+        b.setCustomName(net.minecraft.network.chat.Component.literal("Wren"));
+        h.succeedWhen(() -> h.assertTrue(!a.getCustomName().getString().equals(b.getCustomName().getString()), "both are still " + a.getCustomName().getString()));
+    }
+
+    @GameTest(template = "empty", batch = "names2", timeoutTicks = 400)
+    public static void playerGivenNamesAreNeverRenamed(GameTestHelper h) {
+        Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
+        Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
+        a.setCustomName(net.minecraft.network.chat.Component.literal("Bob the Great"));
+        b.setCustomName(net.minecraft.network.chat.Component.literal("Bob the Great"));
+        h.runAfterDelay(300, () -> {
+            h.assertTrue(a.getCustomName().getString().equals("Bob the Great") && b.getCustomName().getString().equals("Bob the Great"), "a player-given name was changed");
+            h.succeed();
+        });
+    }
 }
