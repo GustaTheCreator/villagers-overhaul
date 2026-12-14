@@ -31,3 +31,4 @@
 2026-12-14 — Villages are named (prefix+suffix pool, seeded by the bell or first villager position) and membership is positional (80 blocks from a village centre), stored in VillageRegistry; players get a title on entering — avoids per-villager village state that can go stale
 2026-12-14 — Daily routine = pure DailyRoutine phases matching vanilla windows (breakfast 0-2000, work 2000-9000, socialise 9000-11000, dinner 11000-12000, sleep 12000-24000); we only add visible meals and chat, vanilla keeps moving villagers — less to break, fully testable
 2026-12-14 — Duplicate villager names are resolved by renaming (VillagerNaming.fixDuplicate, checked at tick 20 and every ~200 ticks) — the 89-name pool collides in big villages; first-come keeps the name
+2026-12-14 — Village state/needs/Trade Board/staged construction/abstract catch-up added to PRD (requirements 11-16); extra ideas in docs/ideas.md — adopted concepts from Live Villages, not code
