@@ -26,3 +26,6 @@ runs
 # project
 runs/
 run/
+
+# generated code graph (graphify)
+graphify-out/
