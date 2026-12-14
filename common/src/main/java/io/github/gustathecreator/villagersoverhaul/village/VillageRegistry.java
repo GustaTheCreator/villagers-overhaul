@@ -25,6 +25,7 @@ public final class VillageRegistry extends SavedData {
     public final ClaimTable beds = new ClaimTable();
     public final ClaimTable sites = new ClaimTable();
     public final List<Village> villages = new ArrayList<>();
+    public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
     private final java.util.Map<Long, VillageStock> stocks = new java.util.HashMap<>();
 
     /** Horizontal distance from a village centre within which a position belongs to that village. */
@@ -105,6 +106,14 @@ public final class VillageRegistry extends SavedData {
         CompoundTag st = new CompoundTag();
         stocks.forEach((k, v) -> st.put(Long.toString(k), v.save()));
         tag.put("stocks", st);
+        ListTag locs = new ListTag();
+        for (var l : locations) {
+            CompoundTag c = new CompoundTag();
+            c.putString("type", l.type());
+            c.putIntArray("box", new int[] {l.minX(), l.minY(), l.minZ(), l.maxX(), l.maxY(), l.maxZ()});
+            locs.add(c);
+        }
+        tag.put("locations", locs);
         return tag;
     }
 
@@ -115,6 +124,11 @@ public final class VillageRegistry extends SavedData {
         for (Tag t : tag.getList("villages", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             r.villages.add(new Village(BlockPos.of(c.getLong("center")), c.getString("name")));
+        }
+        for (Tag t : tag.getList("locations", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            int[] b = c.getIntArray("box");
+            r.locations.add(new io.github.gustathecreator.villagersoverhaul.location.Location(c.getString("type"), b[0], b[1], b[2], b[3], b[4], b[5]));
         }
         CompoundTag st = tag.getCompound("stocks");
         for (String k : st.getAllKeys()) {

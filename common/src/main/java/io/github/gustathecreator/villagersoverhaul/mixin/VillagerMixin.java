@@ -19,6 +19,7 @@ public abstract class VillagerMixin {
         BedAssigner.update((Villager) (Object) this);
         SiteAssigner.update((Villager) (Object) this);
         WorkTasks.update((Villager) (Object) this);
+        io.github.gustathecreator.villagersoverhaul.routine.Gatherings.update((Villager) (Object) this);
         RoutineTasks.update((Villager) (Object) this);
         VillageMembership.update((Villager) (Object) this);
     }

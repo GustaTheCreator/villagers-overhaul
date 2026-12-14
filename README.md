@@ -7,6 +7,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Names:** every villager gets a persistent name, unique among nearby villagers (a duplicate is renamed).
 - **Village names:** every village gets a name; players see a "Welcome to <name>" title when they enter.
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
+- **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.
 - **Daily routine:** villagers visibly eat breakfast and dinner and chat in the evening around the bell.
 - **Own bed:** every villager claims a bed and keeps it; vanilla no longer swaps it. If the bed is destroyed or the villager dies, the claim is released.
 - **Visible work:** farmers, librarians and smiths (armorer, weaponsmith, toolsmith) hold the tool of their trade and show particles and sounds at their workstation. Farmers carry surplus crops to the nearest barrel or chest.

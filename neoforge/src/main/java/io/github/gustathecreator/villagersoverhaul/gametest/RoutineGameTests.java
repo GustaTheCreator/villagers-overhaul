@@ -102,6 +102,22 @@ public class RoutineGameTests {
         h.succeed();
     }
 
+    /** Real brain (not no-free-will): vanilla MEET must walk the villager to the marked location instead of the bell. */
+    @GameTest(template = "empty", batch = "gather1", timeoutTicks = 1500)
+    public static void villagersGatherAtMarkedLocation(GameTestHelper h) {
+        h.getLevel().setDayTime(9100);
+        for (int x = -20; x < 50; x++) { // big floor: vanilla strolls around the meeting point and would walk off a small one
+            for (int z = -20; z < 30; z++) {
+                h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var reg = VillageRegistry.get(h.getLevel());
+        BlockPos a = h.absolutePos(new BlockPos(14, 2, 3));
+        reg.locations.add(io.github.gustathecreator.villagersoverhaul.location.Location.of("park", a.getX() - 1, a.getY(), a.getZ() - 1, a.getX() + 1, a.getY(), a.getZ() + 1));
+        Villager v = h.spawn(EntityType.VILLAGER, 2, 2, 3);
+        h.succeedWhen(() -> h.assertTrue(v.blockPosition().distSqr(a) < 8 * 8, "villager at " + v.blockPosition() + " not near the park " + a + " meeting=" + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT) + " activities=" + v.getBrain().getActiveActivities() + " time=" + h.getLevel().getDayTime() + " walk=" + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET) + " navDone=" + v.getNavigation().isDone() + " home=" + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME)));
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
