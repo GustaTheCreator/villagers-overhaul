@@ -27,3 +27,4 @@
 2026-12-14 — BedAssigner drops a claim and HOME as soon as the bed block is gone, not waiting for vanilla to clear HOME — verified by GameTest brokenBedIsReplacedByFreeBed (fails without the fix)
 2026-12-14 — Keep the MultiLoader-Template (common + loader modules) instead of Architectury; vault modding notes: events before mixins, no client classes in common, 1.21 API names (fromNamespaceAndPath) checked clean
 2026-12-14 — One villager per workstation: SiteAssigner adopts vanilla's JOB_SITE, erases it when another villager owns it, the block is gone or it no longer fits the profession — vanilla lets same-profession villagers share a block
+2026-12-14 — CI workflow limited to contents: read; SECURITY.md written for 0.1.x; Dependabot alerts on Minecraft/NeoForge transitive libs are not fixable here (pinned by the game, not bundled in the jar)

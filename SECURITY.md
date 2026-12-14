@@ -1,21 +1,17 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| Version | Supported |
+| ------- | --------- |
+| 0.1.x   | yes       |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Use GitHub's private vulnerability reporting ("Report a vulnerability" under the repository's Security tab). Please do not open a public issue for a vulnerability.
 
-Use this section to tell people how to report a vulnerability.
+This is a hobby project maintained by one person: expect a first reply within about a week.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Dependency alerts
+
+The mod jar contains only this project's classes. The Dependabot alerts on the repository (Netty, Log4j, Guava, LZ4, Gradle...) come from libraries that Minecraft and NeoForge pin in the development environment; they are not bundled in the released mod.
