@@ -43,7 +43,7 @@ public final class VillageRegistry extends SavedData {
         return tag;
     }
 
-    private static VillageRegistry load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static VillageRegistry load(CompoundTag tag, HolderLookup.Provider registries) {
         VillageRegistry r = new VillageRegistry();
         read(tag.getList("beds", Tag.TAG_COMPOUND), r.beds);
         read(tag.getList("sites", Tag.TAG_COMPOUND), r.sites);

@@ -119,4 +119,51 @@ public class BedGameTests {
             });
         });
     }
+
+    @GameTest(template = "empty", batch = "farm1", timeoutTicks = 200)
+    public static void farmerDepositsSurplusInBarrel(GameTestHelper h) {
+        for (int x = 2; x <= 5; x++) {
+            h.setBlock(new BlockPos(x, 1, 3), net.minecraft.world.level.block.Blocks.STONE); // floor: the empty template has none
+        }
+        BlockPos barrel = new BlockPos(4, 2, 3);
+        h.setBlock(barrel, net.minecraft.world.level.block.Blocks.BARREL);
+        Villager v = villager(h, 3, 3);
+        v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER));
+        v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHEAT, 12));
+        v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(new BlockPos(3, 2, 3))));
+        v.getBrain().setActiveActivityIfPossible(net.minecraft.world.entity.schedule.Activity.WORK);
+        h.succeedWhen(() -> {
+            var be = (net.minecraft.world.Container) h.getLevel().getBlockEntity(h.absolutePos(barrel));
+            h.assertTrue(be.countItem(net.minecraft.world.item.Items.WHEAT) == 8 && v.getInventory().countItem(net.minecraft.world.item.Items.WHEAT) == 4,
+                    "expected 8 wheat in barrel and 4 kept, got barrel=" + be.countItem(net.minecraft.world.item.Items.WHEAT));
+        });
+    }
+
+    @GameTest(template = "empty", batch = "persist1", timeoutTicks = 400)
+    public static void homeAndNameSurviveSaveAndLoad(GameTestHelper h) {
+        bed(h, new BlockPos(2, 2, 2));
+        Villager v = villager(h, 4, 4);
+        h.runAfterDelay(100, () -> {
+            var home = v.getBrain().getMemory(MemoryModuleType.HOME);
+            if (home.isEmpty() || v.getCustomName() == null) {
+                h.fail("setup: home=" + home + " name=" + v.getCustomName());
+                return;
+            }
+            var tag = v.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+            Villager copy = EntityType.VILLAGER.create(h.getLevel());
+            copy.load(tag);
+            var registryTag = io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.get(h.getLevel())
+                    .save(new net.minecraft.nbt.CompoundTag(), h.getLevel().registryAccess());
+            var reloaded = io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.load(registryTag, h.getLevel().registryAccess());
+            if (!copy.getCustomName().equals(v.getCustomName())) {
+                h.fail("name lost: " + copy.getCustomName());
+            } else if (!copy.getBrain().getMemory(MemoryModuleType.HOME).equals(home)) {
+                h.fail("HOME lost: " + copy.getBrain().getMemory(MemoryModuleType.HOME));
+            } else if (!v.getUUID().equals(reloaded.beds.ownerOf(home.get().pos().asLong()))) {
+                h.fail("registry claim lost after reload");
+            } else {
+                h.succeed();
+            }
+        });
+    }
 }

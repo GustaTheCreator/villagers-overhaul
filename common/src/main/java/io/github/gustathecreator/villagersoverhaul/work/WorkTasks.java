@@ -30,6 +30,9 @@ public final class WorkTasks {
         if (!Settings.workTasks || !(v.level() instanceof ServerLevel level) || (v.tickCount + v.getUUID().hashCode()) % INTERVAL != 0) {
             return;
         }
+        if (v.getVillagerData().getProfession() == VillagerProfession.FARMER && v.getBrain().isActive(Activity.WORK)) {
+            FarmerHauling.update(v, level);
+        }
         Item tool = toolFor(v.getVillagerData().getProfession());
         GlobalPos site = v.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
         boolean working = tool != null && site != null && site.dimension() == level.dimension()
