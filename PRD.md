@@ -35,7 +35,7 @@ MVP (requirements 1–4, NeoForge only, Minecraft 1.21.1, 3 professions: farmer,
   - blacksmith: works at the forge and hammers the anvil;
   - librarian: tidies books and reads at the bookshelf.
 - Persists when saving and reloading the world.
-- The project's automated tests pass. TODO: command.
+- The project's automated tests pass. `./gradlew build` and `./gradlew :neoforge:runGameTestServer`.
 ## Milestones
 See roadmap in `PersonalProjects/Minecraft/Villagers Overhaul` (Obsidian): foundation → house/bed → schedule → calendar → economy → blueprints → relationships → polish.
 ## Risks / assumptions
