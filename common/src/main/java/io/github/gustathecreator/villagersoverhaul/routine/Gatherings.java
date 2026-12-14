@@ -42,6 +42,9 @@ public final class Gatherings {
             return;
         }
         var reg = VillageRegistry.get(level);
+        if (reg.locations.isEmpty()) {
+            return; // nothing marked: leave the bell to vanilla
+        }
         var village = reg.villageAt(v.blockPosition(), VillageRegistry.VILLAGE_RADIUS);
         if (village == null) {
             return;
