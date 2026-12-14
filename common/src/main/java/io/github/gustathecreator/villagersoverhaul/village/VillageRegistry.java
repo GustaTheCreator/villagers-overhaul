@@ -1,6 +1,9 @@
 package io.github.gustathecreator.villagersoverhaul.village;
 
 import io.github.gustathecreator.villagersoverhaul.Constants;
+import io.github.gustathecreator.villagersoverhaul.identity.NameGenerator;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -21,6 +24,11 @@ public final class VillageRegistry extends SavedData {
 
     public final ClaimTable beds = new ClaimTable();
     public final ClaimTable sites = new ClaimTable();
+    public final List<Village> villages = new ArrayList<>();
+
+    /** Horizontal distance from a village centre within which a position belongs to that village. */
+    public static final int VILLAGE_RADIUS = 80;
+    private static final int BELL_SEARCH = 48;
 
     public static VillageRegistry get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<VillageRegistry>(VillageRegistry::new, VillageRegistry::load, null), NAME);
@@ -36,10 +44,57 @@ public final class VillageRegistry extends SavedData {
                 .toList();
     }
 
+    /** Nearest village whose centre is within {@code radius} blocks (horizontally), or null. */
+    public Village villageAt(BlockPos pos, int radius) {
+        Village best = null;
+        double bestSqr = (double) radius * radius;
+        for (Village v : villages) {
+            double dx = v.center().getX() - pos.getX();
+            double dz = v.center().getZ() - pos.getZ();
+            double d = dx * dx + dz * dz;
+            if (d <= bestSqr) {
+                best = v;
+                bestSqr = d;
+            }
+        }
+        return best;
+    }
+
+    /** The village {@code pos} belongs to; founds and names a new one (centred on the nearest bell) when none is near. */
+    public Village villageFor(ServerLevel level, BlockPos pos) {
+        Village known = villageAt(pos, VILLAGE_RADIUS);
+        if (known != null) {
+            return known;
+        }
+        BlockPos center = level.getPoiManager()
+                .getInRange(h -> h.is(PoiTypes.MEETING), pos, BELL_SEARCH, PoiManager.Occupancy.ANY)
+                .map(r -> r.getPos())
+                .min(java.util.Comparator.comparingDouble(p -> p.distSqr(pos)))
+                .orElse(pos);
+        known = villageAt(center, VILLAGE_RADIUS);
+        if (known != null) {
+            return known;
+        }
+        var taken = new HashSet<String>();
+        villages.forEach(v -> taken.add(v.name()));
+        Village created = new Village(center.immutable(), NameGenerator.generate(center.asLong(), VillageNames.pool(), taken));
+        villages.add(created);
+        setDirty();
+        return created;
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.put("beds", write(beds));
         tag.put("sites", write(sites));
+        ListTag list = new ListTag();
+        for (Village v : villages) {
+            CompoundTag c = new CompoundTag();
+            c.putLong("center", v.center().asLong());
+            c.putString("name", v.name());
+            list.add(c);
+        }
+        tag.put("villages", list);
         return tag;
     }
 
@@ -47,6 +102,10 @@ public final class VillageRegistry extends SavedData {
         VillageRegistry r = new VillageRegistry();
         read(tag.getList("beds", Tag.TAG_COMPOUND), r.beds);
         read(tag.getList("sites", Tag.TAG_COMPOUND), r.sites);
+        for (Tag t : tag.getList("villages", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            r.villages.add(new Village(BlockPos.of(c.getLong("center")), c.getString("name")));
+        }
         return r;
     }
 

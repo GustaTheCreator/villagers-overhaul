@@ -1,7 +1,9 @@
 package io.github.gustathecreator.villagersoverhaul.mixin;
 
 import io.github.gustathecreator.villagersoverhaul.village.BedAssigner;
+import io.github.gustathecreator.villagersoverhaul.routine.RoutineTasks;
 import io.github.gustathecreator.villagersoverhaul.village.SiteAssigner;
+import io.github.gustathecreator.villagersoverhaul.village.VillageMembership;
 import io.github.gustathecreator.villagersoverhaul.work.WorkTasks;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.npc.Villager;
@@ -17,6 +19,8 @@ public abstract class VillagerMixin {
         BedAssigner.update((Villager) (Object) this);
         SiteAssigner.update((Villager) (Object) this);
         WorkTasks.update((Villager) (Object) this);
+        RoutineTasks.update((Villager) (Object) this);
+        VillageMembership.update((Villager) (Object) this);
     }
 
     @Inject(method = "die", at = @At("HEAD"))

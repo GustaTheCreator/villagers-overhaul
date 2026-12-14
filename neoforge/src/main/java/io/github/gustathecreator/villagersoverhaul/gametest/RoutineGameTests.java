@@ -1,0 +1,77 @@
+package io.github.gustathecreator.villagersoverhaul.gametest;
+
+import io.github.gustathecreator.villagersoverhaul.Constants;
+import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Daily routine (meals) and village naming. Each test has its own batch so they run one after another. */
+@GameTestHolder(Constants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class RoutineGameTests {
+
+    private static Villager meal(GameTestHelper h, long dayTime) {
+        h.getLevel().setDayTime(dayTime);
+        return h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
+    }
+
+    @GameTest(template = "empty", batch = "routine1", timeoutTicks = 200)
+    public static void villagerEatsBreadAtDinner(GameTestHelper h) {
+        Villager v = meal(h, 11500);
+        h.succeedWhen(() -> h.assertTrue(v.getMainHandItem().is(Items.BREAD), "not eating at dinner"));
+    }
+
+    @GameTest(template = "empty", batch = "routine2", timeoutTicks = 200)
+    public static void villagerEatsBreadAtBreakfast(GameTestHelper h) {
+        Villager v = meal(h, 500);
+        h.succeedWhen(() -> h.assertTrue(v.getMainHandItem().is(Items.BREAD), "not eating at breakfast"));
+    }
+
+    @GameTest(template = "empty", batch = "routine3", timeoutTicks = 200)
+    public static void villagerDoesNotEatAtNight(GameTestHelper h) {
+        Villager v = meal(h, 15000);
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(v.getMainHandItem().isEmpty(), "holding " + v.getMainHandItem() + " at night");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "routine4", timeoutTicks = 300)
+    public static void breadIsPutAwayWhenTheMealEnds(GameTestHelper h) {
+        Villager v = meal(h, 11950);
+        h.runAfterDelay(20, () -> h.assertTrue(v.getMainHandItem().is(Items.BREAD), "never started eating"));
+        h.runAfterDelay(160, () -> {
+            h.assertTrue(v.getMainHandItem().isEmpty(), "still holding " + v.getMainHandItem() + " after dinner");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "village1", timeoutTicks = 100)
+    public static void villagesAreNamedSplitByDistanceAndPersist(GameTestHelper h) {
+        var level = h.getLevel();
+        var reg = new VillageRegistry(); // fresh: neighbouring tests found villages close to this one in the shared registry
+        BlockPos a = h.absolutePos(new BlockPos(1, 2, 1));
+        var home = reg.villageFor(level, a);
+        h.assertTrue(home.name() != null && !home.name().isBlank(), "village has no name");
+        h.assertTrue(reg.villageFor(level, a.offset(40, 0, 0)).equals(home), "a neighbour 40 blocks away got another village");
+        var far = reg.villageFor(level, a.offset(400, 0, 0));
+        h.assertTrue(!far.equals(home) && !far.name().equals(home.name()), "a place 400 blocks away shares the village or its name");
+
+        var reloaded = VillageRegistry.load(reg.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
+        h.assertTrue(reloaded.villages.contains(home) && reloaded.villages.contains(far), "villages lost on save and load");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "village2", timeoutTicks = 500)
+    public static void villagerFoundsItsVillage(GameTestHelper h) {
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
+        h.succeedWhen(() -> h.assertTrue(VillageRegistry.get(h.getLevel()).villageAt(v.blockPosition(), VillageRegistry.VILLAGE_RADIUS) != null,
+                "no village near the villager"));
+    }
+}

@@ -14,8 +14,16 @@ public class VillagersOverhaulMod {
         ModConfig.register(eventBus, container);
         CommonClass.init();
         if (!net.neoforged.fml.loading.FMLLoader.isProduction()) { // GameTests are not in the release jar
-            eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) -> e.register(io.github.gustathecreator.villagersoverhaul.gametest.BedGameTests.class));
+            eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) -> {
+                e.register(io.github.gustathecreator.villagersoverhaul.gametest.BedGameTests.class);
+                e.register(io.github.gustathecreator.villagersoverhaul.gametest.RoutineGameTests.class);
+            });
         }
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+                io.github.gustathecreator.villagersoverhaul.village.VillageAnnouncer.update(player);
+            }
+        });
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
             if (e.getEntity() instanceof Villager villager) {
                 VillagerNaming.ensureNamed(villager);

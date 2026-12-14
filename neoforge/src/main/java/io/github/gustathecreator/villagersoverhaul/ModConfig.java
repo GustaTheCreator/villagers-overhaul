@@ -10,6 +10,10 @@ final class ModConfig {
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
     private static final ModConfigSpec.BooleanValue WORK_TASKS =
             B.comment("Villagers hold tools and show work effects at their job site").define("workTasks", true);
+    private static final ModConfigSpec.BooleanValue ROUTINE_TASKS =
+            B.comment("Villagers eat at breakfast and dinner and chat while the village socialises").define("routineTasks", true);
+    private static final ModConfigSpec.BooleanValue ANNOUNCE_VILLAGE =
+            B.comment("Show the village name as a title when a player enters a village").define("announceVillage", true);
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -19,6 +23,8 @@ final class ModConfig {
         bus.addListener((ModConfigEvent e) -> {
             if (e.getConfig().getSpec() == SPEC) {
                 Settings.workTasks = WORK_TASKS.get();
+                Settings.routineTasks = ROUTINE_TASKS.get();
+                Settings.announceVillage = ANNOUNCE_VILLAGE.get();
             }
         });
     }

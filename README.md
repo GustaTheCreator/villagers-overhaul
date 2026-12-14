@@ -17,6 +17,8 @@ File `villagers_overhaul-common.toml`:
 | Option | Default | Effect |
 |---|---|---|
 | `workTasks` | `true` | Enables or disables the visible work tasks |
+| `routineTasks` | `true` | Villagers eat bread at breakfast and dinner and chat while the village socialises |
+| `announceVillage` | `true` | Shows the village name as a title when a player enters a village |
 
 ## Development
 
