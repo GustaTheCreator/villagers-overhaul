@@ -6,6 +6,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 
 - **Names:** every villager gets a persistent name, unique among nearby villagers (a duplicate is renamed).
 - **Village names:** every village gets a name; players see a "Welcome to <name>" title when they enter.
+- **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1 real hour at 3).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.
 - **Daily routine:** villagers visibly eat breakfast and dinner and chat in the evening around the bell.
@@ -23,6 +24,7 @@ File `villagers_overhaul-common.toml`:
 | `workTasks` | `true` | Enables or disables the visible work tasks |
 | `routineTasks` | `true` | Villagers eat bread at breakfast and dinner and chat while the village socialises |
 | `announceVillage` | `true` | Shows the village name as a title when a player enters a village |
+| `growthDays` | `3` | Minecraft days between new villagers in a village with a spare bed and enough food (0 = off) |
 | `daysPerWeek` | `7` | Minecraft days in a calendar week |
 | `daysPerMonth` | `28` | Minecraft days in a calendar month |
 | `monthsPerYear` | `12` | Months in a calendar year |

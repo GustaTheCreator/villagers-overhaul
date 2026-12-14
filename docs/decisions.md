@@ -40,3 +40,7 @@
 2026-12-14 — Calendar is pure (Calendar.at from world dayTime, 7-day week, 28-day month, 12 months, configurable; month names fixed list) — dayTime follows sleeping, no extra saved state
 2026-12-14 — Village stock is virtual per village (VillageStock in VillageRegistry, keyed by centre); needs derive from stats+stock (VillageNeeds); real container/board block is an open decision (docs/open-decisions.md)
 2026-12-14 — Gatherings: socialising villagers go to a marked location by owning their MEETING_POINT memory (vanilla MEET walks there); restored on the tick vanilla's ValidateNearbyPoi erases it, dropped outside SOCIALISE. Locations are boxes of plain ints (Location, unit-testable), added with /villagers location add (op) — wand/marker block is still open (docs/open-decisions.md)
+2026-12-14 — Population grows by one baby per growthDays (default 3 MC days ≈ 1 real hour) when a bed is spare, food >= 4/villager and >= 2 villagers; checked once per day per village — cheap, capped by beds so it cannot run away (user: very configurable birth/death, expand with people)
+2026-12-14 — Resource-friendly rule: no per-tick scans; per-village checks run at most once per MC day or on demand, work happens only in loaded chunks and catch-up applies elapsed time on load (user decision)
+2026-12-14 — Reputation is per village overall (not per player-and-village) for now; prices should follow it and stock — pricing hook still to build
+2026-12-14 — Family/traits are not a priority (user)

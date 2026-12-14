@@ -10,5 +10,8 @@ public final class Settings {
     public static volatile int daysPerMonth = 28;
     public static volatile int monthsPerYear = 12;
 
+    /** Minecraft days between new villagers in a village with spare beds and food; 0 turns growth off. */
+    public static volatile int growthDays = 3;
+
     private Settings() {}
 }

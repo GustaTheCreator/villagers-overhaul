@@ -26,6 +26,8 @@ public final class VillageRegistry extends SavedData {
     public final ClaimTable sites = new ClaimTable();
     public final List<Village> villages = new ArrayList<>();
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
+    private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
+    private final java.util.Map<Long, Long> lastGrowthCheck = new java.util.HashMap<>(); // not saved: only limits checks to one per day
     private final java.util.Map<Long, VillageStock> stocks = new java.util.HashMap<>();
 
     /** Horizontal distance from a village centre within which a position belongs to that village. */
@@ -44,6 +46,25 @@ public final class VillageRegistry extends SavedData {
                 .filter(p -> beds.isFree(p.asLong()))
                 .sorted(java.util.Comparator.comparingDouble(p -> p.distSqr(center)))
                 .toList();
+    }
+
+    /** True once per Minecraft day per village. */
+    public boolean dueForGrowthCheck(Village village, long day) {
+        Long last = lastGrowthCheck.put(village.center().asLong(), day);
+        return last == null || last != day;
+    }
+
+    /** Day of the last growth; a village seen for the first time starts its clock now. */
+    public long lastGrowth(Village village, long today) {
+        return lastGrowth.computeIfAbsent(village.center().asLong(), k -> {
+            setDirty();
+            return today;
+        });
+    }
+
+    public void setLastGrowth(Village village, long day) {
+        lastGrowth.put(village.center().asLong(), day);
+        setDirty();
     }
 
     /** The shared stock of a village, created empty on first use. */
@@ -106,6 +127,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag st = new CompoundTag();
         stocks.forEach((k, v) -> st.put(Long.toString(k), v.save()));
         tag.put("stocks", st);
+        CompoundTag lg = new CompoundTag();
+        lastGrowth.forEach((k, v) -> lg.putLong(Long.toString(k), v));
+        tag.put("lastGrowth", lg);
         ListTag locs = new ListTag();
         for (var l : locations) {
             CompoundTag c = new CompoundTag();
@@ -129,6 +153,10 @@ public final class VillageRegistry extends SavedData {
             CompoundTag c = (CompoundTag) t;
             int[] b = c.getIntArray("box");
             r.locations.add(new io.github.gustathecreator.villagersoverhaul.location.Location(c.getString("type"), b[0], b[1], b[2], b[3], b[4], b[5]));
+        }
+        CompoundTag lg = tag.getCompound("lastGrowth");
+        for (String k : lg.getAllKeys()) {
+            r.lastGrowth.put(Long.parseLong(k), lg.getLong(k));
         }
         CompoundTag st = tag.getCompound("stocks");
         for (String k : st.getAllKeys()) {

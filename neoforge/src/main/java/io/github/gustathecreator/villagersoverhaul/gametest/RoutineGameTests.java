@@ -118,6 +118,31 @@ public class RoutineGameTests {
         h.succeedWhen(() -> h.assertTrue(v.blockPosition().distSqr(a) < 8 * 8, "villager at " + v.blockPosition() + " not near the park " + a + " meeting=" + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT) + " activities=" + v.getBrain().getActiveActivities() + " time=" + h.getLevel().getDayTime() + " walk=" + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET) + " navDone=" + v.getNavigation().isDone() + " home=" + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME)));
     }
 
+    @GameTest(template = "empty", batch = "growth1", timeoutTicks = 200)
+    public static void wellSuppliedVillageGrowsABaby(GameTestHelper h) {
+        var level = h.getLevel();
+        var bedState = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.EAST);
+        for (int z : new int[] {1, 3, 5}) {
+            h.setBlock(new BlockPos(1, 2, z), bedState.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+            h.setBlock(new BlockPos(2, 2, z), bedState.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        }
+        Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 2);
+        h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(120, () -> { // let them claim beds and the village exist
+            var village = reg.villageFor(level, a.blockPosition());
+            reg.stockOf(village).add("minecraft:bread", 400);
+            long day = level.getDayTime() / 24000;
+            reg.setLastGrowth(village, day - 10);
+            reg.dueForGrowthCheck(village, day - 1);
+            io.github.gustathecreator.villagersoverhaul.village.PopulationGrowth.tick(level, reg, village);
+            long babies = level.getEntitiesOfClass(Villager.class, h.getBounds().inflate(10), Villager::isBaby).size();
+            h.assertTrue(babies >= 1, "no baby grew; stats " + io.github.gustathecreator.villagersoverhaul.village.VillageStats.compute(level, village));
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

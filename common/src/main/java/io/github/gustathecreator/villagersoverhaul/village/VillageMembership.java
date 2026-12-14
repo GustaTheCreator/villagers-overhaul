@@ -12,7 +12,8 @@ public final class VillageMembership {
 
     public static void update(Villager v) {
         if (v.level() instanceof ServerLevel level && (v.tickCount == 20 || (v.tickCount + v.getUUID().hashCode()) % INTERVAL == 0)) {
-            VillageRegistry.get(level).villageFor(level, v.blockPosition());
+            var reg = VillageRegistry.get(level);
+            PopulationGrowth.tick(level, reg, reg.villageFor(level, v.blockPosition()));
             VillagerNaming.fixDuplicate(v);
         }
     }
