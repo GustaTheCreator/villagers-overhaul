@@ -68,4 +68,28 @@ public class BedGameTests {
             }
         });
     }
+
+    private static void worker(GameTestHelper h, net.minecraft.world.entity.npc.VillagerProfession prof, net.minecraft.world.item.Item tool) {
+        BlockPos site = new BlockPos(3, 2, 3);
+        Villager v = villager(h, 3, 3);
+        v.setVillagerData(v.getVillagerData().setProfession(prof));
+        v.getBrain().setMemory(MemoryModuleType.JOB_SITE, net.minecraft.core.GlobalPos.of(h.getLevel().dimension(), h.absolutePos(site)));
+        v.getBrain().setActiveActivityIfPossible(net.minecraft.world.entity.schedule.Activity.WORK);
+        h.succeedWhen(() -> h.assertTrue(v.getMainHandItem().is(tool), "tool not held"));
+    }
+
+    @GameTest(template = "empty", batch = "work1", timeoutTicks = 200)
+    public static void farmerHoldsHoe(GameTestHelper h) {
+        worker(h, net.minecraft.world.entity.npc.VillagerProfession.FARMER, net.minecraft.world.item.Items.IRON_HOE);
+    }
+
+    @GameTest(template = "empty", batch = "work2", timeoutTicks = 200)
+    public static void librarianHoldsBook(GameTestHelper h) {
+        worker(h, net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, net.minecraft.world.item.Items.BOOK);
+    }
+
+    @GameTest(template = "empty", batch = "work3", timeoutTicks = 200)
+    public static void smithHoldsPickaxe(GameTestHelper h) {
+        worker(h, net.minecraft.world.entity.npc.VillagerProfession.TOOLSMITH, net.minecraft.world.item.Items.IRON_PICKAXE);
+    }
 }

@@ -1,6 +1,7 @@
 package io.github.gustathecreator.villagersoverhaul.mixin;
 
 import io.github.gustathecreator.villagersoverhaul.village.BedAssigner;
+import io.github.gustathecreator.villagersoverhaul.work.WorkTasks;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.npc.Villager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,6 +14,7 @@ public abstract class VillagerMixin {
     @Inject(method = "customServerAiStep", at = @At("TAIL"))
     private void villagersoverhaul$tick(CallbackInfo ci) {
         BedAssigner.update((Villager) (Object) this);
+        WorkTasks.update((Villager) (Object) this);
     }
 
     @Inject(method = "die", at = @At("HEAD"))

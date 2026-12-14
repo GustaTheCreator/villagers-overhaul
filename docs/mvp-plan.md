@@ -14,7 +14,7 @@ Abordagem: reaproveitar o `Brain` vanilla (escrever `HOME`/`JOB_SITE` a partir d
 4. **Registo da vila** (paralelo com 3). `VillageRegistry` (`SavedData` por nível), claims cama→dono e posto→dono, adoção de aldeias vanilla por varrimento de POIs. Verificação: GameTest em aldeia gerada, todas as camas registadas.
 5. **Atribuição** (depois de 3 e 4). Algoritmo puro: cama livre mais próxima, posto por profissão, sem-abrigo marcado. Verificação: JUnit com os casos abaixo.
 6. **Aplicação** (depois de 2 e 5). Escrever `HOME`/`JOB_SITE`, bloquear re-reivindicação vanilla. Verificação: GameTest em que uma cama livre ao lado não é usada.
-7. **Tarefas visíveis** (3 em paralelo, um ficheiro por profissão). Fazendeiro: leva comida ao celeiro (o vanilla já planta e colhe). Ferreiro: forja e bigorna com partículas e som. Bibliotecário: arruma livros e lê na estante. Verificação: um GameTest por profissão.
+7. **Tarefas visíveis** (3 em paralelo, um ficheiro por profissão). Fazendeiro: leva comida ao celeiro (o vanilla já planta e colhe) [implementado só como enxada na mão + partículas; transporte ao celeiro por fazer]. Ferreiro: forja e bigorna com partículas e som. Bibliotecário: arruma livros e lê na estante. Verificação: um GameTest por profissão.
 8. **Persistência e config.** GameTest de guardar e recarregar; config mínimo (ligar/desligar tarefas).
 9. **Fecho.** `AGENTS.md` com comandos, `CONTEXT.md`, nota do Obsidian, Graphify (já há código).
 

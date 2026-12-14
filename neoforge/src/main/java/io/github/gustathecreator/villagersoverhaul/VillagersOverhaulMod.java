@@ -10,7 +10,8 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 @Mod(Constants.MOD_ID)
 public class VillagersOverhaulMod {
 
-    public VillagersOverhaulMod(IEventBus eventBus) {
+    public VillagersOverhaulMod(IEventBus eventBus, net.neoforged.fml.ModContainer container) {
+        ModConfig.register(eventBus, container);
         CommonClass.init();
         eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) -> e.register(io.github.gustathecreator.villagersoverhaul.gametest.BedGameTests.class));
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
