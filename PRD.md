@@ -8,7 +8,7 @@ Goals: villagers as NPCs with identity, own house/bed, daily routine, calendar a
 MVP non-goals: calendar and events, village needs, autonomous construction, relationships/rumours, trade economy, birth/death, Fabric (comes later).
 ## Requirements
 1. Each villager has a name, family, age and traits.
-2. Each villager claims a house and a bed and only sleeps there.
+2. Each villager claims a house and a bed and only sleeps there; the house is a home location and the bed is found inside it.
 3. Villagers with a profession work at their profession's workstation and do visible tasks.
 4. Daily routine by schedule (wake up, eat, work, socialise, dinner, sleep).
 5. Calendar day/week/month/year in MC days, configurable.
@@ -23,8 +23,8 @@ MVP non-goals: calendar and events, village needs, autonomous construction, rela
 14. Staged construction: builds from datapack blueprints appear as real in-world projects (preview, missing-material list); the player can bring materials and help finish them.
 15. Unloaded villages keep simulating with abstract catch-up rules (no pathfinding), so calendar, needs and construction progress while away.
 16. The player influences the village through infrastructure and materials, never by micromanaging villagers.
-17. Custom areas: the player can define a location (house, workplace, market, park, tavern, town square) and villagers use it. Types are data-driven.
-18. The daily routine includes visiting markets, parks, the tavern and the town square when the village has them.
+17. Custom areas: the player can define a location (house, workplace, market, park, tavern, town square) and villagers use it. Types are data-driven. Boundaries are free-form (not only rectangles) with allowed floors and heights; locations are shared by many villagers.
+18. The daily routine includes visiting markets, parks, the tavern and the town square when the village has them. Destinations are weighted choices, so days differ; work days and rest days differ.
 19. Construction is terrain-aware (placement adapts to slope and obstacles) and biome-aware (blueprint materials and style per biome).
 20. Repair and recovery: damaged buildings are repaired and interrupted or failed construction resumes or is cleaned up.
 ## Acceptance criteria

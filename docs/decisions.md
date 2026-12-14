@@ -33,3 +33,4 @@
 2026-12-14 — Duplicate villager names are resolved by renaming (VillagerNaming.fixDuplicate, checked at tick 20 and every ~200 ticks) — the 89-name pool collides in big villages; first-come keeps the name
 2026-12-14 — Village state/needs/Trade Board/staged construction/abstract catch-up added to PRD (requirements 11-16); extra ideas in docs/ideas.md — adopted concepts from Live Villages, not code
 2026-12-14 — PRD adds custom player-defined areas (house, workplace, market, park, tavern, town square), market/park visits, terrain+biome-aware building, repair/recovery (req 17-20); farm scaling kept in docs/ideas.md
+2026-12-14 — PRD: free-form location boundaries, weighted destinations, work/rest days, home location owns the bed; walking networks/patrol routes, speech bubbles, expertise, extra professions stay in ideas; genetics and pets rejected — off-focus or too heavy
