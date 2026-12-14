@@ -44,7 +44,7 @@ Abordagem: reaproveitar o `Brain` vanilla (escrever `HOME`/`JOB_SITE` a partir d
 - **Reivindicar cama:** `PoiManager.take(...)` num POI `HOME` livre, com verificação de alcance do caminho, e depois `brain.setMemory(MemoryModuleType.HOME, GlobalPos)`. É o mesmo padrão do vanilla `VillagerMakeLove.takeVacantBed`.
 - **Ticket do POI:** `PoiManager.release(pos)` liberta-o. Os tickets são guardados com o mundo, por isso um ticket reivindicado e nunca libertado fica preso até a cama ser partida. Libertar sempre quando o villager morre ou perde a cama.
 - **Atividade:** o Settlements escolhe a atividade a cada segundo (`ActivityArbiter`) e chama `brain.setActiveActivityIfPossible`. As reativas (pânico, raide, sino) têm prioridade sobre a rotina diária, e os bebés usam o horário vanilla. No MVP não replicamos o árbitro: mantemos o `Schedule` vanilla e só acrescentamos comportamentos à atividade `WORK`.
-- **Hipótese a verificar no passo 2:** se o villager tiver o ticket do POI e a memória `HOME`, o vanilla não volta a reivindicar outra cama. Se for verdade, o bloqueio por mixin do passo 6 pode ser desnecessário.
+- **Hipótese (spike 2026-12-14: confirmada em leitura estática, runtime por verificar em `docs/villager-ai-hooks.md`):** se o villager tiver o ticket do POI e a memória `HOME`, o vanilla não volta a reivindicar outra cama. Se for verdade, o bloqueio por mixin do passo 6 pode ser desnecessário.
 - Não estão no futuro do Settlements: crescimento da vila em tempo de jogo (só "Building upgrades" como ideia). Têm um `WorldCalendar`/`CivilTime` para o dia; não verifiquei se tem semanas ou meses.
 
 ## Base multi-loader (verificado 2026-12-14)

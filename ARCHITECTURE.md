@@ -20,4 +20,4 @@ Nenhum. Compatibilidade com a IA vanilla de villagers por mixins/eventos.
 ## Constraints and trade-offs
 Ver `docs/decisions.md`. Simulação reduzida (LOD) longe do jogador.
 ## Directory layout
-Previsto: `common/`, `neoforge/`, `fabric/` (Gradle multi-projeto). Ainda não criado.
+`common/` (lógica + mixins, só vanilla via ModDevGradle), `neoforge/` (registo) — Gradle multi-projeto, base MultiLoader-Template 1.21.1. `fabric/` entra depois do MVP.
