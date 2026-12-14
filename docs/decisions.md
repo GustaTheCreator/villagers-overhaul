@@ -18,3 +18,4 @@
 2026-12-14 — Não copiar código do Settlements-Alpha (GPL-3.0); só aprender padrões — copiar obrigaria o nosso mod a GPL-3.0; licença do nosso mod por decidir
 2026-12-14 — Base do projeto: branch 1.21.1 do MultiLoader-Template (CC0) sem o módulo forge; mixins em common — template mantido, com common em Vanilla-mode do ModDevGradle e serviços por loader
 2026-12-14 — Não bloquear a aquisição vanilla de HOME/JOB_SITE por mixin; atribuir os nossos e reatribuir quando o vanilla os limpar — AcquirePoi só corre com a memória ausente (spike, docs/villager-ai-hooks.md)
+2026-12-14 — Nome do villager guardado no CustomName vanilla (já persiste em NBT); mixin NBT só quando houver mais campos de identidade — evita mixin desnecessário
