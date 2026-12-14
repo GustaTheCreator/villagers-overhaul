@@ -143,6 +143,38 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "board1", timeoutTicks = 100)
+    public static void boardCountsSideChestAndTakesDonations(GameTestHelper h) {
+        var level = h.getLevel();
+        var reg = VillageRegistry.get(level);
+        BlockPos board = new BlockPos(2, 2, 2);
+        BlockPos chestPos = new BlockPos(3, 2, 2);
+        h.setBlock(board, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("villagers_overhaul:town_hall_board")));
+        h.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) h.getBlockEntity(chestPos);
+        chest.setItem(0, new net.minecraft.world.item.ItemStack(Items.BREAD, 5));
+        var village = reg.villageFor(level, h.absolutePos(board));
+        reg.registerBoard(village, h.absolutePos(board));
+        h.assertTrue(io.github.gustathecreator.villagersoverhaul.board.BoardStock.view(level, reg, village).count("minecraft:bread") >= 5, "chest bread not counted");
+
+        var player = h.makeMockServerPlayerInLevel();
+        player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(Items.CARROT, 9));
+        var menu = io.github.gustathecreator.villagersoverhaul.board.BoardMenu.open(1, player.getInventory(), level, reg, village, h.absolutePos(board));
+        int slot = -1;
+        for (int i = 27; i < menu.slots.size(); i++) {
+            if (menu.slots.get(i).getItem().is(Items.CARROT)) {
+                slot = i;
+            }
+        }
+        h.assertTrue(slot >= 0, "carrots not in menu slots");
+        menu.clicked(slot, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
+        h.assertTrue(player.getInventory().getItem(0).isEmpty(), "carrots still in inventory");
+        h.assertTrue(chest.countItem(Items.CARROT) == 9, "carrots not in the chest: " + chest.countItem(Items.CARROT));
+        menu.clicked(5, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        h.assertTrue(menu.getCarried().isEmpty(), "took something from the display");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

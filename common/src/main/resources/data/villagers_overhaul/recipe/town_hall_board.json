@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PPP", "PBP", "PPP"],
+  "key": { "P": { "item": "minecraft:oak_planks" }, "B": { "item": "minecraft:paper" } },
+  "result": { "id": "villagers_overhaul:town_hall_board", "count": 1 }
+}

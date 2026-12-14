@@ -44,3 +44,4 @@
 2026-12-14 — Resource-friendly rule: no per-tick scans; per-village checks run at most once per MC day or on demand, work happens only in loaded chunks and catch-up applies elapsed time on load (user decision)
 2026-12-14 — Reputation is per village overall (not per player-and-village) for now; prices should follow it and stock — pricing hook still to build
 2026-12-14 — Family/traits are not a priority (user)
+2026-12-14 — Town Hall board = own block (TownHallBoardBlock) opening a server-side 3x9 ChestMenu (post-its = named paper; works on a vanilla client, no client code); a chest on its side is the village storage, read on demand (BoardStock.view = virtual stock + chest); shift-click donates — cheapest option that still gives a clickable board

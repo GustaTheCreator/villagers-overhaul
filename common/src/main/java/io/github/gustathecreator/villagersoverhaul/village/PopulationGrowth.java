@@ -32,7 +32,7 @@ public final class PopulationGrowth {
             return;
         }
         VillageStats stats = VillageStats.compute(level, village);
-        int food = VillageNeeds.food(reg.stockOf(village));
+        int food = VillageNeeds.food(io.github.gustathecreator.villagersoverhaul.board.BoardStock.view(level, reg, village));
         if (!shouldGrow(stats, food, day, reg.lastGrowth(village, day), Settings.growthDays)) {
             return;
         }

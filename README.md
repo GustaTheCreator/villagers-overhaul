@@ -6,6 +6,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 
 - **Names:** every villager gets a persistent name, unique among nearby villagers (a duplicate is renamed).
 - **Village names:** every village gets a name; players see a "Welcome to <name>" title when they enter.
+- **Town Hall board:** craft it (8 oak planks around paper), place it in a village and right-click: post-its show the village facts and needs, plus the stock. A chest on its side is the village storage; shift-click an inventory item on the board to donate it. Needs and growth read that stock.
 - **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1 real hour at 3).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.

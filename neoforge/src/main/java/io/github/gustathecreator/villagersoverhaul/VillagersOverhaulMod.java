@@ -12,6 +12,7 @@ public class VillagersOverhaulMod {
 
     public VillagersOverhaulMod(IEventBus eventBus, net.neoforged.fml.ModContainer container) {
         ModConfig.register(eventBus, container);
+        ModBlocks.register(eventBus);
         CommonClass.init();
         if (!net.neoforged.fml.loading.FMLLoader.isProduction()) { // GameTests are not in the release jar
             eventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) -> {

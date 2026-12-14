@@ -26,6 +26,7 @@ public final class VillageRegistry extends SavedData {
     public final ClaimTable sites = new ClaimTable();
     public final List<Village> villages = new ArrayList<>();
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
+    private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowthCheck = new java.util.HashMap<>(); // not saved: only limits checks to one per day
     private final java.util.Map<Long, VillageStock> stocks = new java.util.HashMap<>();
@@ -46,6 +47,18 @@ public final class VillageRegistry extends SavedData {
                 .filter(p -> beds.isFree(p.asLong()))
                 .sorted(java.util.Comparator.comparingDouble(p -> p.distSqr(center)))
                 .toList();
+    }
+
+    public void registerBoard(Village village, BlockPos pos) {
+        if (!java.util.Objects.equals(boards.put(village.center().asLong(), pos.asLong()), pos.asLong())) {
+            setDirty();
+        }
+    }
+
+    /** Position of the village's Town Hall board, or null. */
+    public BlockPos boardOf(Village village) {
+        Long p = boards.get(village.center().asLong());
+        return p == null ? null : BlockPos.of(p);
     }
 
     /** True once per Minecraft day per village. */
@@ -130,6 +143,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag lg = new CompoundTag();
         lastGrowth.forEach((k, v) -> lg.putLong(Long.toString(k), v));
         tag.put("lastGrowth", lg);
+        CompoundTag bd = new CompoundTag();
+        boards.forEach((k, v) -> bd.putLong(Long.toString(k), v));
+        tag.put("boards", bd);
         ListTag locs = new ListTag();
         for (var l : locations) {
             CompoundTag c = new CompoundTag();
@@ -153,6 +169,10 @@ public final class VillageRegistry extends SavedData {
             CompoundTag c = (CompoundTag) t;
             int[] b = c.getIntArray("box");
             r.locations.add(new io.github.gustathecreator.villagersoverhaul.location.Location(c.getString("type"), b[0], b[1], b[2], b[3], b[4], b[5]));
+        }
+        CompoundTag bd = tag.getCompound("boards");
+        for (String k : bd.getAllKeys()) {
+            r.boards.put(Long.parseLong(k), bd.getLong(k));
         }
         CompoundTag lg = tag.getCompound("lastGrowth");
         for (String k : lg.getAllKeys()) {

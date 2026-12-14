@@ -1,0 +1,70 @@
+package io.github.gustathecreator.villagersoverhaul.board;
+
+import io.github.gustathecreator.villagersoverhaul.village.Village;
+import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
+import io.github.gustathecreator.villagersoverhaul.village.VillageStock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** The village stock as the board sees it: the virtual stock plus whatever sits in the chest on the board's side. Read on demand, nothing is moved. */
+public final class BoardStock {
+    private BoardStock() {}
+
+    /** The chest (or double chest) next to the board, or null. */
+    public static Container sideChest(ServerLevel level, BlockPos board) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos p = board.relative(d);
+            if (!level.isLoaded(p)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(p);
+            if (state.getBlock() instanceof ChestBlock chest) {
+                Container c = ChestBlock.getContainer(chest, state, level, p, true);
+                if (c != null) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** A fresh copy: virtual stock plus the side chest of the village's registered board. */
+    public static VillageStock view(ServerLevel level, VillageRegistry reg, Village village) {
+        VillageStock all = VillageStock.load(reg.stockOf(village).save());
+        BlockPos board = reg.boardOf(village);
+        Container chest = board == null ? null : sideChest(level, board);
+        if (chest != null) {
+            for (int i = 0; i < chest.getContainerSize(); i++) {
+                ItemStack s = chest.getItem(i);
+                if (!s.isEmpty()) {
+                    all.add(BuiltInRegistries.ITEM.getKey(s.getItem()).toString(), s.getCount());
+                }
+            }
+        }
+        return all;
+    }
+
+    /** Hands a player's stack to the village: into the side chest when there is room, the rest into the virtual stock. Returns how many items went in. */
+    public static int donate(ServerLevel level, VillageRegistry reg, Village village, BlockPos board, ItemStack stack) {
+        int total = stack.getCount();
+        Container chest = sideChest(level, board);
+        ItemStack rest = chest == null ? stack.copy() : HopperBlockEntity.addItem(null, chest, stack.copy(), null);
+        if (!rest.isEmpty()) {
+            reg.stockOf(village).add(BuiltInRegistries.ITEM.getKey(rest.getItem()).toString(), rest.getCount());
+        }
+        stack.setCount(0);
+        return total;
+    }
+
+    public static boolean canUse(Player player, BlockPos board) {
+        return player.distanceToSqr(board.getX() + 0.5, board.getY() + 0.5, board.getZ() + 0.5) <= 64;
+    }
+}

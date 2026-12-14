@@ -64,7 +64,7 @@ final class VillagerCommands {
             return fail(c, "No village here");
         }
         var stats = VillageStats.compute(level, v);
-        var stock = VillageRegistry.get(level).stockOf(v);
+        var stock = io.github.gustathecreator.villagersoverhaul.board.BoardStock.view(level, VillageRegistry.get(level), v);
         say(c, v.name());
         stats.lines().forEach(line -> say(c, line));
         say(c, "Stock: " + stock.view());
