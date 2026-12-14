@@ -22,6 +22,8 @@ final class ModConfig {
             B.comment("Months in a calendar year").defineInRange("monthsPerYear", 12, 1, 100);
     private static final ModConfigSpec.IntValue GROWTH_DAYS =
             B.comment("Minecraft days between new villagers in a village with a spare bed and enough food (0 = off)").defineInRange("growthDays", 3, 0, 1000);
+    private static final ModConfigSpec.BooleanValue CATCH_UP =
+            B.comment("Add farm output to the village stock for days the village was unloaded").define("catchUp", true);
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -33,6 +35,7 @@ final class ModConfig {
                 Settings.workTasks = WORK_TASKS.get();
                 Settings.routineTasks = ROUTINE_TASKS.get();
                 Settings.announceVillage = ANNOUNCE_VILLAGE.get();
+                Settings.catchUp = CATCH_UP.get();
                 Settings.growthDays = GROWTH_DAYS.get();
                 Settings.daysPerWeek = DAYS_PER_WEEK.get();
                 Settings.daysPerMonth = DAYS_PER_MONTH.get();

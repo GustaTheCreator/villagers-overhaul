@@ -135,8 +135,7 @@ public class RoutineGameTests {
             reg.stockOf(village).add("minecraft:bread", 400);
             long day = level.getDayTime() / 24000;
             reg.setLastGrowth(village, day - 10);
-            reg.dueForGrowthCheck(village, day - 1);
-            io.github.gustathecreator.villagersoverhaul.village.PopulationGrowth.tick(level, reg, village);
+            io.github.gustathecreator.villagersoverhaul.village.PopulationGrowth.tick(level, reg, village, day);
             long babies = level.getEntitiesOfClass(Villager.class, h.getBounds().inflate(10), Villager::isBaby).size();
             h.assertTrue(babies >= 1, "no baby grew; stats " + io.github.gustathecreator.villagersoverhaul.village.VillageStats.compute(level, village));
             h.succeed();
@@ -172,6 +171,8 @@ public class RoutineGameTests {
         h.assertTrue(chest.countItem(Items.CARROT) == 9, "carrots not in the chest: " + chest.countItem(Items.CARROT));
         menu.clicked(5, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
         h.assertTrue(menu.getCarried().isEmpty(), "took something from the display");
+        h.setBlock(board, net.minecraft.world.level.block.Blocks.AIR);
+        h.assertTrue(io.github.gustathecreator.villagersoverhaul.board.BoardStock.view(level, reg, village).count("minecraft:bread") == reg.stockOf(village).count("minecraft:bread"), "a broken board still counts its chest");
         h.succeed();
     }
 
@@ -180,6 +181,10 @@ public class RoutineGameTests {
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
         v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER).setLevel(1));
         h.runAfterDelay(60, () -> {
+            // neighbouring tests share the registry and may have stocked this village: empty it
+            var reg = VillageRegistry.get(h.getLevel());
+            var stock = reg.stockOf(reg.villageFor(h.getLevel(), v.blockPosition()));
+            new java.util.ArrayList<>(stock.view().keySet()).forEach(k -> stock.take(k, stock.count(k)));
             var player = h.makeMockServerPlayerInLevel();
             var offer = java.util.Optional.of(new net.minecraft.world.item.trading.MerchantOffer(
                     new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 1), new net.minecraft.world.item.ItemStack(Items.BREAD, 6), 16, 2, 0.05f));
@@ -188,6 +193,25 @@ public class RoutineGameTests {
             v.mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
             int after = offer.get().getCostA().getCount();
             h.assertTrue(after == before + 1, "bread cost " + before + " -> " + after + ", trading=" + v.isTrading());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "catchup1", timeoutTicks = 200)
+    public static void unloadedDaysAddFarmFood(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager farmer = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
+        farmer.setVillagerData(farmer.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER));
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(60, () -> {
+            var village = reg.villageFor(level, farmer.blockPosition());
+            long day = level.getDayTime() / 24000;
+            reg.setLastSeen(village, day - 4); // three whole days nobody saw it
+            int before = reg.stockOf(village).count("minecraft:bread");
+            io.github.gustathecreator.villagersoverhaul.village.CatchUp.apply(level, reg, village, day);
+            int gained = reg.stockOf(village).count("minecraft:bread") - before;
+            h.assertTrue(gained >= 3 * 8, "gained only " + gained);
+            h.assertTrue(reg.lastSeen(village, day + 99) == day, "last seen not updated");
             h.succeed();
         });
     }

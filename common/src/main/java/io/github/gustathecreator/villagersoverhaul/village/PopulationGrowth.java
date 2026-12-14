@@ -1,7 +1,6 @@
 package io.github.gustathecreator.villagersoverhaul.village;
 
 import io.github.gustathecreator.villagersoverhaul.Settings;
-import io.github.gustathecreator.villagersoverhaul.routine.DailyRoutine;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -9,7 +8,7 @@ import net.minecraft.world.entity.npc.Villager;
 
 /**
  * A village with a spare bed and enough food gains one baby villager every {@code growthDays} Minecraft days.
- * Checked at most once per day per village, so it costs next to nothing.
+ * Called from {@link VillageDaily}, at most once per day per village, so it costs next to nothing.
  */
 public final class PopulationGrowth {
     private PopulationGrowth() {}
@@ -23,12 +22,8 @@ public final class PopulationGrowth {
                 && food >= stats.population() * VillageNeeds.FOOD_PER_VILLAGER;
     }
 
-    public static void tick(ServerLevel level, VillageRegistry reg, Village village) {
+    public static void tick(ServerLevel level, VillageRegistry reg, Village village, long day) {
         if (Settings.growthDays <= 0) {
-            return;
-        }
-        long day = Math.floorDiv(level.getDayTime(), (long) DailyRoutine.DAY_LENGTH);
-        if (!reg.dueForGrowthCheck(village, day)) {
             return;
         }
         VillageStats stats = VillageStats.compute(level, village);

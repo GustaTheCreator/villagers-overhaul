@@ -27,6 +27,7 @@ public final class VillageRegistry extends SavedData {
     public final List<Village> villages = new ArrayList<>();
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
     private final java.util.Map<Long, Long> donated = new java.util.HashMap<>();
+    private final java.util.Map<Long, Long> lastSeen = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowthCheck = new java.util.HashMap<>(); // not saved: only limits checks to one per day
@@ -72,8 +73,18 @@ public final class VillageRegistry extends SavedData {
         setDirty();
     }
 
+    /** Last day the village was checked while loaded; a village seen for the first time counts as seen today. */
+    public long lastSeen(Village village, long today) {
+        return lastSeen.getOrDefault(village.center().asLong(), today);
+    }
+
+    public void setLastSeen(Village village, long day) {
+        lastSeen.put(village.center().asLong(), day);
+        setDirty();
+    }
+
     /** True once per Minecraft day per village. */
-    public boolean dueForGrowthCheck(Village village, long day) {
+    public boolean dueForDailyCheck(Village village, long day) {
         Long last = lastGrowthCheck.put(village.center().asLong(), day);
         return last == null || last != day;
     }
@@ -160,6 +171,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag dn = new CompoundTag();
         donated.forEach((k, v) -> dn.putLong(Long.toString(k), v));
         tag.put("donated", dn);
+        CompoundTag ls = new CompoundTag();
+        lastSeen.forEach((k, v) -> ls.putLong(Long.toString(k), v));
+        tag.put("lastSeen", ls);
         ListTag locs = new ListTag();
         for (var l : locations) {
             CompoundTag c = new CompoundTag();
@@ -183,6 +197,10 @@ public final class VillageRegistry extends SavedData {
             CompoundTag c = (CompoundTag) t;
             int[] b = c.getIntArray("box");
             r.locations.add(new io.github.gustathecreator.villagersoverhaul.location.Location(c.getString("type"), b[0], b[1], b[2], b[3], b[4], b[5]));
+        }
+        CompoundTag ls = tag.getCompound("lastSeen");
+        for (String k : ls.getAllKeys()) {
+            r.lastSeen.put(Long.parseLong(k), ls.getLong(k));
         }
         CompoundTag dn = tag.getCompound("donated");
         for (String k : dn.getAllKeys()) {

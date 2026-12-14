@@ -13,5 +13,8 @@ public final class Settings {
     /** Minecraft days between new villagers in a village with spare beds and food; 0 turns growth off. */
     public static volatile int growthDays = 3;
 
+    /** Add farm output for days a village spent unloaded. */
+    public static volatile boolean catchUp = true;
+
     private Settings() {}
 }

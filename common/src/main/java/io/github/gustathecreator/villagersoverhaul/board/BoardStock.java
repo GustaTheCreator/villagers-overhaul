@@ -40,7 +40,8 @@ public final class BoardStock {
     public static VillageStock view(ServerLevel level, VillageRegistry reg, Village village) {
         VillageStock all = VillageStock.load(reg.stockOf(village).save());
         BlockPos board = reg.boardOf(village);
-        Container chest = board == null ? null : sideChest(level, board);
+        boolean standing = board != null && level.isLoaded(board) && level.getBlockState(board).getBlock() instanceof TownHallBoardBlock;
+        Container chest = standing ? sideChest(level, board) : null; // a broken board no longer owns its chest
         if (chest != null) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 ItemStack s = chest.getItem(i);

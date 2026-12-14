@@ -7,6 +7,6 @@ Stopped here, need the author's call. Provisional defaults in brackets; the code
 - Death: growth is done (growthDays); natural death/ageing not decided.
 - Reputation: only donations raise it; what lowers it (killing a villager, attacking, raids)?
 - Construction (req 6, 14, 19, 20): blueprint format (vanilla structure NBT vs own JSON), which buildings first (house, farm), who builds (villagers placing blocks, or the player helps), the tick budget per village, and what "repair" restores (snapshot at adoption vs blueprint).
-- Catch-up (req 15): nothing produces goods yet, so it waits for farm output or construction; first candidate is farm production into the stock.
+- Catch-up beyond farmers (other professions' output, building progress) once construction exists; farm rate 8 bread/farmer/day is a guess.
 - Board look: placeholder model (bookshelf sides, oak planks) and a 3x3 recipe; real texture with post-its and a facing direction later. The screen is unverified in a real client.
 - Repair (req 20) idea chosen to propose: a damage log (record blocks broken/exploded inside a village, rebuild only those from the stock) — cheap and works on vanilla buildings; awaiting your OK.
