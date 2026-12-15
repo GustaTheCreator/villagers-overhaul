@@ -74,10 +74,26 @@ public final class Blueprint {
             if (s.contains("part=head") || s.contains("half=upper") || s.equals("minecraft:air")) {
                 continue;
             }
-            int i = s.indexOf('[');
-            out.merge(i < 0 ? s : s.substring(0, i), 1, Integer::sum);
+            addCost(out, s);
         }
         return out;
+    }
+
+    /** Counts one step by the item that pays for it: crops cost their seed, water and lava are free. */
+    private static void addCost(Map<String, Integer> out, String state) {
+        int i = state.indexOf('[');
+        String id = i < 0 ? state : state.substring(0, i);
+        id = switch (id) {
+            case "minecraft:water", "minecraft:lava" -> null;
+            case "minecraft:wheat" -> "minecraft:wheat_seeds";
+            case "minecraft:carrots" -> "minecraft:carrot";
+            case "minecraft:potatoes" -> "minecraft:potato";
+            case "minecraft:beetroots" -> "minecraft:beetroot_seeds";
+            default -> id;
+        };
+        if (id != null) {
+            out.merge(id, 1, Integer::sum);
+        }
     }
 
     /** Items still needed from step {@code from} on, by block id after the biome style swap. Same rules as {@link #cost()}. */
@@ -88,8 +104,7 @@ public final class Blueprint {
             if (s.contains("part=head") || s.contains("half=upper") || s.equals("minecraft:air")) {
                 continue;
             }
-            int i = s.indexOf('[');
-            out.merge(i < 0 ? s : s.substring(0, i), 1, Integer::sum);
+            addCost(out, s);
         }
         return out;
     }

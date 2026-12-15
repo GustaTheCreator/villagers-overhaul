@@ -20,10 +20,10 @@ public final class DamageLog {
     public static final int MAX = 2000;
     private final Map<Long, BlockState> blocks = new LinkedHashMap<>();
 
-    /** Records a destroyed block; ignores blocks that cannot be paid for (no item) or hold contents (block entities). */
+    /** Records a destroyed block; ignores blocks that cannot be paid for (no item) or hold contents (block entities, except beds). */
     public void record(BlockPos pos, BlockState state) {
         if (blocks.size() >= MAX || state.isAir() || !state.getFluidState().isEmpty()
-                || state.getBlock() instanceof EntityBlock || state.getBlock().asItem() == Items.AIR) {
+                || (state.getBlock() instanceof EntityBlock && !(state.getBlock() instanceof net.minecraft.world.level.block.BedBlock)) || state.getBlock().asItem() == Items.AIR) {
             return;
         }
         blocks.putIfAbsent(pos.asLong(), state);

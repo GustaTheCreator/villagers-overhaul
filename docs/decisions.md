@@ -81,3 +81,5 @@
 2026-12-15 — Board and the four markers keep their current vanilla-texture models; no original textures — user decision
 2026-12-15 — Issue #4 title drops baker/forester/beekeeper/gardener — they are not vanilla professions, villagers never have them
 2026-12-15 — Docker real-client harness stays local, not in CI — slow, heavy download, needs a login
+2026-12-15 — blueprint cost counts the paying item (wheat→wheat_seeds, crops, water/lava free); beds are logged for repair — fixes farm_plot never auto-starting and beds never rebuilt
+2026-12-15 — renovation reach 5, max span 9, budget max(8,repairPerDay/2), planks from stock; GameTest only covers the roof (wall case clashes with other tests leftovers)
