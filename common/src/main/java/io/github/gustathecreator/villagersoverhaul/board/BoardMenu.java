@@ -5,6 +5,7 @@ import io.github.gustathecreator.villagersoverhaul.building.AutoBuild;
 import io.github.gustathecreator.villagersoverhaul.building.BuildSite;
 import io.github.gustathecreator.villagersoverhaul.building.Blueprints;
 import io.github.gustathecreator.villagersoverhaul.building.Construction;
+import io.github.gustathecreator.villagersoverhaul.building.Priority;
 import io.github.gustathecreator.villagersoverhaul.calendar.Calendar;
 import io.github.gustathecreator.villagersoverhaul.routine.DailyRoutine;
 import io.github.gustathecreator.villagersoverhaul.village.Pricing;
@@ -12,8 +13,12 @@ import io.github.gustathecreator.villagersoverhaul.village.Village;
 import io.github.gustathecreator.villagersoverhaul.village.VillageNeeds;
 import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
 import io.github.gustathecreator.villagersoverhaul.village.VillageStats;
+import io.github.gustathecreator.villagersoverhaul.village.VillageStock;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,12 +27,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 /**
  * The Town Hall board screen. Left: six stat lines. Right: up to six needed items and one donation slot below them.
@@ -221,10 +230,64 @@ public final class BoardMenu extends AbstractContainerMenu {
         stat[2] = tr("food", food, food / Math.max(1, stats.population() * 2));
         stat[3] = tr("reputation", rep, (percent > 0 ? "-" : "+") + Math.abs(percent) + "%");
         stat[4] = rest ? tr("rest_day", date) : tr("today", date);
-        stat[5] = sites.isEmpty() ? tr("no_project") : tr("project", Construction.status(level, stock, sites.get(0)));
+        List<String> queue = new ArrayList<>();
+        for (BuildSite site : Priority.order(level, reg, village)) {
+            queue.add(Construction.status(level, stock, site));
+        }
+        var info = BoardInfo.lines(new BoardInfo.Metrics(queue, professions(), pathBlocks(), surplus(stock, stats), BoardInfo.total(stock.view()),
+                stats.population(), stats.beds(), golems(), reg.damageOf(village).size()));
+        BoardInfo.Line extra = BoardInfo.current(info, level.getGameTime()); // slot 5 cycles through the extra lines
+        stat[5] = tr(extra.key(), extra.args().toArray());
         for (int i = 0; i < STATS; i++) {
             texts.setItem(NEEDS + i, paper(stat[i]));
         }
+    }
+
+    /** Villagers of the village per profession (the unemployed are left out). */
+    private Map<String, Integer> professions() {
+        var out = new TreeMap<String, Integer>();
+        int r = VillageRegistry.VILLAGE_RADIUS;
+        for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(village.center()).inflate(r, level.getHeight(), r),
+                u -> !u.isRemoved() && reg.villageAt(u.blockPosition(), r) == village)) {
+            String name = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).getPath();
+            if (!name.equals("none")) {
+                out.merge(name, 1, Integer::sum);
+            }
+        }
+        return out;
+    }
+
+    /** Stock above what the build sites and the food of the villagers want. */
+    private BoardInfo.Surplus surplus(VillageStock stock, VillageStats stats) {
+        Map<String, Integer> demand = new HashMap<>();
+        for (BuildSite site : reg.buildSitesOf(village)) {
+            var bp = Blueprints.get(site.blueprint);
+            if (bp != null) {
+                bp.remainingCost(site.progress, site.style).forEach((k, v) -> demand.merge(k, v, Integer::sum));
+            }
+        }
+        demand.merge(VillageNeeds.FOOD.get(0), stats.population() * VillageNeeds.FOOD_PER_VILLAGER, Integer::sum);
+        return BoardInfo.surplus(stock.view(), demand);
+    }
+
+    private int golems() {
+        int r = VillageRegistry.VILLAGE_RADIUS;
+        return level.getEntitiesOfClass(IronGolem.class, new AABB(village.center()).inflate(r, level.getHeight(), r),
+                g -> !g.isRemoved() && reg.villageAt(g.blockPosition(), r) == village).size();
+    }
+
+    /** Dirt path blocks within 8 blocks of the board (and 2 up or down). */
+    private int pathBlocks() {
+        if (board == null) {
+            return 0;
+        }
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(board.offset(-8, -2, -8), board.offset(8, 2, 8))) {
+            if (level.getBlockState(p).is(Blocks.DIRT_PATH)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     @Override
