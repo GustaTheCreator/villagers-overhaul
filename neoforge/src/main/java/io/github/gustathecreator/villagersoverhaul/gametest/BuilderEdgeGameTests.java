@@ -171,4 +171,72 @@ public class BuilderEdgeGameTests {
             });
         });
     }
+
+    /** Builds the whole hut at one rotation: exactly one lower door and one bed foot, and the door opens to the outside. */
+    private static void rotated(GameTestHelper h, int rotation) {
+        Fresh.registry(h);
+        int old = Settings.buildPerDay;
+        var site = setup(h, 3000, 100000);
+        site.rotation = rotation;
+        var level = h.getLevel();
+        var reg = VillageRegistry.get(level);
+        var village = reg.villageFor(level, h.absolutePos(new BlockPos(1, 2, 1)));
+        var bp = io.github.gustathecreator.villagersoverhaul.building.Blueprints.get("hut");
+        int guard = 0;
+        while (site.progress < bp.steps().size() && guard++ < 5000) {
+            Construction.place(level, reg, village, site, bp, 0);
+        }
+        int doors = 0;
+        int beds = 0;
+        var bedLog = new StringBuilder();
+        net.minecraft.core.Direction facing = null;
+        BlockPos doorAt = null;
+        var c = site.origin;
+        for (int dx = -2; dx <= bp.width() + 2; dx++) {
+            for (int dz = -2; dz <= bp.depth() + 2; dz++) {
+                for (int dy = -1; dy <= 8; dy++) {
+                    var p = c.offset(dx, dy, dz);
+                    var st = level.getBlockState(p);
+                    if (st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+                            && st.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                        doors++;
+                        facing = st.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+                        doorAt = p;
+                    }
+                    if (st.is(net.minecraft.tags.BlockTags.BEDS) && st.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.FOOT) {
+                        beds++;
+                        bedLog.append(p.toShortString()).append(' ').append(st.getValue(net.minecraft.world.level.block.BedBlock.FACING)).append("; ");
+                    }
+                }
+            }
+        }
+        boolean outside = false;
+        if (doorAt != null) {
+            // the hut centre is the site origin plus half the footprint: the door must face away from it
+            double cx = site.origin.getX() + bp.width() / 2.0;
+            double cz = site.origin.getZ() + bp.depth() / 2.0;
+            double toCentre = (cx - doorAt.getX()) * facing.getStepX() + (cz - doorAt.getZ()) * facing.getStepZ();
+            outside = toCentre < 0;
+        }
+        int d = doors;
+        int b = beds;
+        boolean o = outside;
+        cleanup(h, old);
+        h.assertTrue(d == 1, "rotation " + rotation + ": doors " + d);
+        h.assertTrue(b == 1, "rotation " + rotation + ": beds " + b + " " + bedLog + "origin " + site.origin.toShortString());
+        h.assertTrue(o, "rotation " + rotation + ": door does not face outwards");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "rot0", timeoutTicks = 100)
+    public static void rotation0(GameTestHelper h) { rotated(h, 0); }
+
+    @GameTest(template = "empty", batch = "rot1", timeoutTicks = 100)
+    public static void rotation90(GameTestHelper h) { rotated(h, 1); }
+
+    @GameTest(template = "empty", batch = "rot2", timeoutTicks = 100)
+    public static void rotation180(GameTestHelper h) { rotated(h, 2); }
+
+    @GameTest(template = "empty", batch = "rot3", timeoutTicks = 100)
+    public static void rotation270(GameTestHelper h) { rotated(h, 3); }
 }
