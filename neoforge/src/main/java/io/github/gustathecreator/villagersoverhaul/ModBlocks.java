@@ -1,5 +1,7 @@
 package io.github.gustathecreator.villagersoverhaul;
 
+import io.github.gustathecreator.villagersoverhaul.board.BoardMenu;
+import io.github.gustathecreator.villagersoverhaul.board.BoardMenus;
 import io.github.gustathecreator.villagersoverhaul.board.TownHallBoardBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -36,11 +38,17 @@ final class ModBlocks {
         }
     }
 
+    private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Constants.MOD_ID);
+    static {
+        MENUS.register("town_hall_board", () -> BoardMenus.type = net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inv, buf) -> new BoardMenu(id, inv)));
+    }
+
     private ModBlocks() {}
 
     static void register(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        MENUS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                 e.accept(TOWN_HALL_BOARD_ITEM);

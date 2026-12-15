@@ -160,7 +160,7 @@ public class RoutineGameTests {
         player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(Items.CARROT, 9));
         var menu = io.github.gustathecreator.villagersoverhaul.board.BoardMenu.open(1, player.getInventory(), level, reg, village, h.absolutePos(board));
         int slot = -1;
-        for (int i = 27; i < menu.slots.size(); i++) {
+        for (int i = io.github.gustathecreator.villagersoverhaul.board.BoardMenu.INVENTORY_SLOT; i < menu.slots.size(); i++) {
             if (menu.slots.get(i).getItem().is(Items.CARROT)) {
                 slot = i;
             }
@@ -169,7 +169,7 @@ public class RoutineGameTests {
         menu.clicked(slot, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
         h.assertTrue(player.getInventory().getItem(0).isEmpty(), "carrots still in inventory");
         h.assertTrue(chest.countItem(Items.CARROT) == 9, "carrots not in the chest: " + chest.countItem(Items.CARROT));
-        menu.clicked(5, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        menu.clicked(io.github.gustathecreator.villagersoverhaul.board.BoardMenu.NEED_SLOT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
         h.assertTrue(menu.getCarried().isEmpty(), "took something from the display");
         h.setBlock(board, net.minecraft.world.level.block.Blocks.AIR);
         h.assertTrue(io.github.gustathecreator.villagersoverhaul.board.BoardStock.view(level, reg, village).count("minecraft:bread") == reg.stockOf(village).count("minecraft:bread"), "a broken board still counts its chest");

@@ -12,7 +12,8 @@
   "license": "${license}",
   "environment": "*",
   "entrypoints": {
-    "main": ["io.github.gustathecreator.villagersoverhaul.VillagersOverhaulFabric"]
+    "main": ["io.github.gustathecreator.villagersoverhaul.VillagersOverhaulFabric"],
+    "client": ["io.github.gustathecreator.villagersoverhaul.VillagersOverhaulFabricClient"]
   },
   "mixins": ["${mod_id}.mixins.json", "${mod_id}.fabric.mixins.json"],
   "depends": {

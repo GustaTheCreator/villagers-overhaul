@@ -1,9 +1,18 @@
 package io.github.gustathecreator.villagersoverhaul.board;
 
+import io.github.gustathecreator.villagersoverhaul.Settings;
+import io.github.gustathecreator.villagersoverhaul.building.AutoBuild;
+import io.github.gustathecreator.villagersoverhaul.building.BuildSite;
+import io.github.gustathecreator.villagersoverhaul.building.Blueprints;
+import io.github.gustathecreator.villagersoverhaul.building.Construction;
+import io.github.gustathecreator.villagersoverhaul.calendar.Calendar;
+import io.github.gustathecreator.villagersoverhaul.routine.DailyRoutine;
+import io.github.gustathecreator.villagersoverhaul.village.Pricing;
 import io.github.gustathecreator.villagersoverhaul.village.Village;
 import io.github.gustathecreator.villagersoverhaul.village.VillageNeeds;
 import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
 import io.github.gustathecreator.villagersoverhaul.village.VillageStats;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -15,112 +24,221 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
-import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The Town Hall board screen: a read-only 3x9 chest menu (works with a vanilla client). Row 1 holds the
- * post-its (village facts), row 2 the needs, row 3 the stock. Shift-click an inventory item to donate it.
+ * The Town Hall board screen. Left: six stat lines. Right: up to six needed items and one donation slot below them.
+ * Everything the client shows travels as slots: the needed items are display slots, the texts are named paper stacks in
+ * slots that sit off screen, so no packet code is needed in any loader. A stack put into the donation slot is donated at once.
  */
-public final class BoardMenu extends ChestMenu {
-    private static final int SIZE = 27;
+public final class BoardMenu extends AbstractContainerMenu {
+    public static final int NEEDS = 6;
+    public static final int STATS = 6;
+    public static final int DONATE_SLOT = 0;
+    public static final int NEED_SLOT = 1;
+    public static final int LABEL_SLOT = NEED_SLOT + NEEDS;
+    public static final int STAT_SLOT = LABEL_SLOT + NEEDS;
+    public static final int INVENTORY_SLOT = STAT_SLOT + STATS;
+    /** Slot position of the donation slot and of need i (two columns, three rows), relative to the screen. */
+    public static final int DONATE_X = 180;
+    public static final int DONATE_Y = 84;
+    private static final int OFFSCREEN = -10000;
+    private static final int REFRESH_TICKS = 20;
+
+    private final Container donate = new SimpleContainer(1);
+    private final Container needs = new SimpleContainer(NEEDS);
+    private final Container texts = new SimpleContainer(NEEDS + STATS);
     private final ServerLevel level;
     private final VillageRegistry reg;
     private final Village village;
     private final BlockPos board;
+    private int ticks;
 
-    private BoardMenu(int id, Inventory inv, SimpleContainer view, ServerLevel level, VillageRegistry reg, Village village, BlockPos board) {
-        super(MenuType.GENERIC_9x3, id, inv, view, 3);
+    public static int needX(int i) {
+        return 137 + (i % 2) * 58;
+    }
+
+    public static int needY(int i) {
+        return 26 + (i / 2) * 18;
+    }
+
+    /** Client side: contents arrive from the server. */
+    public BoardMenu(int id, Inventory inv) {
+        this(id, inv, null, null, null, null);
+    }
+
+    private BoardMenu(int id, Inventory inv, ServerLevel level, VillageRegistry reg, Village village, BlockPos board) {
+        super(BoardMenus.type, id);
         this.level = level;
         this.reg = reg;
         this.village = village;
         this.board = board;
+        addSlot(new Slot(donate, 0, DONATE_X, DONATE_Y) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                BoardMenu.this.donateNow();
+            }
+        });
+        for (int i = 0; i < NEEDS; i++) {
+            addSlot(new DisplaySlot(needs, i, needX(i), needY(i)));
+        }
+        for (int i = 0; i < NEEDS + STATS; i++) {
+            addSlot(new DisplaySlot(texts, i, OFFSCREEN, OFFSCREEN));
+        }
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(inv, col + row * 9 + 9, 48 + col * 18, 108 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(new Slot(inv, col, 48 + col * 18, 166));
+        }
     }
 
     public static BoardMenu open(int id, Inventory inv, ServerLevel level, VillageRegistry reg, Village village, BlockPos board) {
-        BoardMenu m = new BoardMenu(id, inv, new SimpleContainer(SIZE), level, reg, village, board);
+        BoardMenu m = new BoardMenu(id, inv, level, reg, village, board);
         m.refresh();
         return m;
     }
 
-    private static ItemStack note(Component name, Component... lore) {
+    /** A slot that only shows something: nothing can be put in or taken out. */
+    private static final class DisplaySlot extends Slot {
+        DisplaySlot(Container c, int i, int x, int y) {
+            super(c, i, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean allowModification(Player player) {
+            return false;
+        }
+    }
+
+    /** Text the screen draws: the custom name of a paper stack in a text slot. */
+    public Component text(int index) {
+        return slots.get(LABEL_SLOT + index).getItem().getHoverName();
+    }
+
+    public ItemStack needStack(int i) {
+        return slots.get(NEED_SLOT + i).getItem();
+    }
+
+    private void donateNow() {
+        if (level == null) {
+            return;
+        }
+        ItemStack stack = donate.getItem(0);
+        if (!stack.isEmpty()) {
+            BoardStock.donate(level, reg, village, board, stack);
+            donate.setItem(0, ItemStack.EMPTY);
+            refresh();
+        }
+    }
+
+    private static ItemStack paper(Component name) {
         ItemStack s = new ItemStack(Items.PAPER);
         s.set(DataComponents.CUSTOM_NAME, name);
-        s.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(lore)));
         return s;
     }
 
+    private static Component tr(String key, Object... args) {
+        return Component.translatable("villagers_overhaul.board." + key, args);
+    }
+
     private void refresh() {
-        Container view = getContainer();
-        view.clearContent();
         VillageStats stats = VillageStats.compute(level, village);
         var stock = BoardStock.view(level, reg, village);
-        var needs = VillageNeeds.of(stats, stock);
-        int i = 0;
-        for (String line : stats.lines()) {
-            if (i < 9 && !line.startsWith("Needs")) {
-                view.setItem(i++, note(Component.literal(line)));
+        var sites = reg.buildSitesOf(village);
+        List<java.util.Map<String, Integer>> siteCosts = new ArrayList<>();
+        for (BuildSite site : sites) {
+            var bp = Blueprints.get(site.blueprint);
+            if (bp != null) {
+                siteCosts.add(bp.remainingCost(site.progress, site.style));
             }
         }
-        view.setItem(8, note(Component.literal(village.name())));
-        int n = 9;
-        for (var need : needs) {
-            if (n < 18) {
-                ItemStack s = note(Component.literal("Needs " + need.what() + " x" + need.amount()));
-                s.setCount(1);
-                view.setItem(n++, s);
+        var hut = Blueprints.get(AutoBuild.HOUSE);
+        var items = VillageNeeds.items(stats, stock, siteCosts, hut == null ? null : hut.remainingCost(0, ""), NEEDS);
+        for (int i = 0; i < NEEDS; i++) {
+            ItemStack icon = ItemStack.EMPTY;
+            ItemStack label = ItemStack.EMPTY;
+            if (i < items.size()) {
+                var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(items.get(i).item()));
+                if (item.isPresent()) {
+                    icon = new ItemStack(item.get());
+                    label = paper(Component.literal("x" + items.get(i).amount()));
+                }
             }
+            needs.setItem(i, icon);
+            texts.setItem(i, label);
         }
-        for (var site : reg.buildSitesOf(village)) {
-            if (n < 18) {
-                view.setItem(n++, note(Component.literal("Building: " + io.github.gustathecreator.villagersoverhaul.building.Construction.status(stock, site))));
-            }
-        }
-        if (n == 9) {
-            view.setItem(9, note(Component.literal("Nothing needed")));
-        }
-        int k = 18;
-        for (var e : stock.view().entrySet()) {
-            if (k >= SIZE) {
-                break;
-            }
-            var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(e.getKey()));
-            if (item.isPresent()) {
-                ItemStack s = new ItemStack(item.get(), Math.min(e.getValue(), 64));
-                s.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(Component.literal("In stock: " + e.getValue()))));
-                view.setItem(k++, s);
-            }
+        int food = VillageNeeds.food(stock);
+        int rep = Pricing.reputation(reg.donated(village), reg.penalty(village));
+        int percent = Math.max(-Pricing.MAX_DISCOUNT_PERCENT, Math.min(rep / 10, Pricing.MAX_DISCOUNT_PERCENT));
+        long dayTime = level.getDayTime();
+        boolean rest = Settings.restDays && DailyRoutine.isRestDay(dayTime, Settings.daysPerWeek);
+        String date = Calendar.at(dayTime, Settings.daysPerWeek, Settings.daysPerMonth, Settings.monthsPerYear).toString();
+        int babies = (int) level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                new net.minecraft.world.phys.AABB(village.center()).inflate(VillageRegistry.VILLAGE_RADIUS, level.getHeight(), VillageRegistry.VILLAGE_RADIUS),
+                v -> v.isBaby() && !v.isRemoved()).size();
+        Component[] stat = new Component[STATS];
+        stat[0] = tr("villagers", stats.population(), babies);
+        stat[1] = stats.bedShortage() > 0 ? tr("beds_missing", stats.beds(), stats.bedShortage()) : tr("beds_spare", stats.beds(), stats.spareBeds());
+        stat[2] = tr("food", food, food / Math.max(1, stats.population() * 2));
+        stat[3] = tr("reputation", rep, (percent > 0 ? "-" : "+") + Math.abs(percent) + "%");
+        stat[4] = rest ? tr("rest_day", date) : tr("today", date);
+        stat[5] = sites.isEmpty() ? tr("no_project") : tr("project", Construction.status(stock, sites.get(0)));
+        for (int i = 0; i < STATS; i++) {
+            texts.setItem(NEEDS + i, paper(stat[i]));
         }
     }
 
     @Override
-    public void clicked(int slot, int button, ClickType type, Player player) {
-        if (type == ClickType.QUICK_MOVE && slot >= SIZE && slot < slots.size()) {
-            ItemStack stack = slots.get(slot).getItem();
-            if (!stack.isEmpty()) {
-                BoardStock.donate(level, reg, village, board, stack);
-                slots.get(slot).setChanged();
-                refresh();
-                broadcastChanges();
-            }
-            return;
+    public void broadcastChanges() {
+        if (level != null && ++ticks % REFRESH_TICKS == 0) {
+            refresh();
         }
-        if (slot < SIZE && slot >= 0 || type == ClickType.QUICK_CRAFT || type == ClickType.PICKUP_ALL) {
-            return; // the top part is a display only
-        }
-        super.clicked(slot, button, type, player);
+        super.broadcastChanges();
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY;
+        if (index < INVENTORY_SLOT) {
+            return ItemStack.EMPTY;
+        }
+        Slot from = slots.get(index);
+        ItemStack stack = from.getItem();
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = stack.copy();
+        if (!moveItemStackTo(stack, DONATE_SLOT, DONATE_SLOT + 1, false)) {
+            return ItemStack.EMPTY;
+        }
+        from.setChanged();
+        return copy;
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        clearContainer(player, donate);
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return BoardStock.canUse(player, board);
+        return board == null || BoardStock.canUse(player, board);
     }
 }

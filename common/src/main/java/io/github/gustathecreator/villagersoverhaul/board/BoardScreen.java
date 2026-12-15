@@ -1,0 +1,51 @@
+package io.github.gustathecreator.villagersoverhaul.board;
+
+import io.github.gustathecreator.villagersoverhaul.Constants;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+/** Town Hall board: stats on parchment on the left, needed items and the donation slot on the right. */
+public final class BoardScreen extends AbstractContainerScreen<BoardMenu> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/town_hall_board.png");
+    private static final int INK = 0x4A2F14;
+    private static final int LEFT = 15;
+    private static final int TOP = 15;
+    private static final int LINE = 14;
+
+    public BoardScreen(BoardMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        imageWidth = 256;
+        imageHeight = 190;
+        inventoryLabelY = 10000; // hidden: the texture has no label for it
+        titleLabelX = 10000;
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
+        g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mx, int my) {
+        g.drawString(font, title, LEFT, 2 + 0, 0x404040, false);
+        for (int i = 0; i < BoardMenu.STATS; i++) {
+            g.drawString(font, font.plainSubstrByWidth(menu.text(BoardMenu.NEEDS + i).getString(), 108), LEFT, TOP + 4 + i * LINE, INK, false);
+        }
+        g.drawString(font, Component.translatable("villagers_overhaul.board.needs"), 137, 11, 0x404040, false);
+        g.drawString(font, Component.translatable("villagers_overhaul.board.donate"), 137, 89, 0x404040, false);
+        for (int i = 0; i < BoardMenu.NEEDS; i++) {
+            if (!menu.needStack(i).isEmpty()) {
+                g.drawString(font, menu.text(i), BoardMenu.needX(i) + 19, BoardMenu.needY(i) + 4, 0x404040, false);
+            }
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        renderTooltip(g, mx, my);
+    }
+}

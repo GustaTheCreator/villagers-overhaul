@@ -3,5 +3,16 @@
   "block.villagers_overhaul.market_marker": "Market Marker",
   "block.villagers_overhaul.park_marker": "Park Marker",
   "block.villagers_overhaul.tavern_marker": "Tavern Marker",
-  "block.villagers_overhaul.town_square_marker": "Town Square Marker"
+  "block.villagers_overhaul.town_square_marker": "Town Square Marker",
+  "villagers_overhaul.board.needs": "Needs",
+  "villagers_overhaul.board.donate": "Donate",
+  "villagers_overhaul.board.villagers": "Villagers: %s (%s children)",
+  "villagers_overhaul.board.beds_missing": "Beds: %s (%s missing)",
+  "villagers_overhaul.board.beds_spare": "Beds: %s (%s spare)",
+  "villagers_overhaul.board.food": "Food: %s (%s days)",
+  "villagers_overhaul.board.reputation": "Reputation: %s (prices %s)",
+  "villagers_overhaul.board.rest_day": "Rest day: %s",
+  "villagers_overhaul.board.today": "Today: %s",
+  "villagers_overhaul.board.no_project": "No project under way",
+  "villagers_overhaul.board.project": "Building: %s"
 }

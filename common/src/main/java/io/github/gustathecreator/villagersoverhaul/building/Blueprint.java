@@ -80,6 +80,20 @@ public final class Blueprint {
         return out;
     }
 
+    /** Items still needed from step {@code from} on, by block id after the biome style swap. Same rules as {@link #cost()}. */
+    public Map<String, Integer> remainingCost(int from, String style) {
+        Map<String, Integer> out = new java.util.TreeMap<>();
+        for (int n = Math.max(0, from); n < steps.size(); n++) {
+            String s = BiomeStyle.substitute(style, steps.get(n).state());
+            if (s.contains("part=head") || s.contains("half=upper") || s.equals("minecraft:air")) {
+                continue;
+            }
+            int i = s.indexOf('[');
+            out.merge(i < 0 ? s : s.substring(0, i), 1, Integer::sum);
+        }
+        return out;
+    }
+
     public String name() {
         return name;
     }

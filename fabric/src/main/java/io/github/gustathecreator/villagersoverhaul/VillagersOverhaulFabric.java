@@ -18,6 +18,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import io.github.gustathecreator.villagersoverhaul.board.BoardMenu;
+import io.github.gustathecreator.villagersoverhaul.board.BoardMenus;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -41,6 +43,8 @@ public class VillagersOverhaulFabric implements ModInitializer {
         for (String type : Location.TYPES) {
             items.add(register(type + "_marker", new LocationMarkerBlock(type, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD))));
         }
+        BoardMenus.type = Registry.register(BuiltInRegistries.MENU, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "town_hall_board"),
+                new net.minecraft.world.inventory.MenuType<>(BoardMenu::new, net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> items.forEach(entries::accept));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(VillageAnnouncer::update));

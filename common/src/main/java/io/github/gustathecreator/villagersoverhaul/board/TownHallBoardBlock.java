@@ -150,7 +150,7 @@ public class TownHallBoardBlock extends Block {
             var village = reg.villageFor(sl, board);
             reg.registerBoard(village, board);
             player.openMenu(new SimpleMenuProvider((id, inv, p) -> BoardMenu.open(id, inv, sl, reg, village, board),
-                    Component.literal(village.name() + " — Town Hall")));
+                    Component.literal(village.name())));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
