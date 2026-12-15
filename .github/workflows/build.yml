@@ -26,3 +26,7 @@ jobs:
         with:
           name: villagers-overhaul-neoforge
           path: neoforge/build/libs/villagers_overhaul-neoforge-*-[0-9].jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: villagers-overhaul-fabric
+          path: fabric/build/libs/villagers_overhaul-fabric-*-[0-9].jar

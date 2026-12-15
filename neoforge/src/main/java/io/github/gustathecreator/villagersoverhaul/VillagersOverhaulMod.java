@@ -31,8 +31,8 @@ public class VillagersOverhaulMod {
                 io.github.gustathecreator.villagersoverhaul.village.Repair.record(level, e.getAffectedBlocks());
             }
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> harm(e.getEntity(), e.getSource().getEntity(), io.github.gustathecreator.villagersoverhaul.village.Pricing.HIT_PENALTY));
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> harm(e.getEntity(), e.getSource().getEntity(), io.github.gustathecreator.villagersoverhaul.village.Pricing.KILL_PENALTY));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> io.github.gustathecreator.villagersoverhaul.village.Harm.apply(e.getEntity(), e.getSource().getEntity(), io.github.gustathecreator.villagersoverhaul.village.Pricing.HIT_PENALTY));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> io.github.gustathecreator.villagersoverhaul.village.Harm.apply(e.getEntity(), e.getSource().getEntity(), io.github.gustathecreator.villagersoverhaul.village.Pricing.KILL_PENALTY));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent e) -> {
             if (e.getEntity().level() instanceof net.minecraft.server.level.ServerLevel level) { // zombies breaking doors, wither, dragon
                 io.github.gustathecreator.villagersoverhaul.village.Repair.record(level, java.util.List.of(e.getPos()));
@@ -44,16 +44,5 @@ public class VillagersOverhaulMod {
                 VillagerNaming.ensureNamed(villager);
             }
         });
-    }
-
-    /** A player hurting or killing a villager costs the village's reputation. */
-    private static void harm(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.entity.Entity attacker, int points) {
-        if (victim instanceof Villager && attacker instanceof net.minecraft.server.level.ServerPlayer && victim.level() instanceof net.minecraft.server.level.ServerLevel level) {
-            var reg = io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.get(level);
-            var village = reg.villageAt(victim.blockPosition(), io.github.gustathecreator.villagersoverhaul.village.VillageRegistry.VILLAGE_RADIUS);
-            if (village != null) {
-                reg.addPenalty(village, points);
-            }
-        }
     }
 }

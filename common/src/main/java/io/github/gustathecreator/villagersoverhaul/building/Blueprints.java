@@ -11,7 +11,7 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /** All blueprints loaded from {@code data/<namespace>/blueprints/<name>.json}; reloaded with datapacks. */
-public final class Blueprints extends SimpleJsonResourceReloadListener {
+public class Blueprints extends SimpleJsonResourceReloadListener {
     private static volatile Map<String, Blueprint> all = Map.of();
 
     public Blueprints() {

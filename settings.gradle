@@ -47,3 +47,4 @@ plugins {
 rootProject.name = 'villagers-overhaul'
 include('common')
 include('neoforge')
+include('fabric')

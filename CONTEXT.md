@@ -10,7 +10,7 @@ MVP defined (see `PRD.md`): names, own house/bed and a daily schedule with 3 pro
 - Done post-MVP (all on main): calendar (`/villagers date`), village stats + stock + needs (`/villagers village`, `/villagers donate`), marked locations and weighted gatherings (`/villagers location`); 37 GameTests + JUnit pass.
 ## Next steps
 Open design questions are in `docs/open-decisions.md` (Town Hall block, traits/family, reputation, construction, catch-up).
-Plan approved in `docs/mvp-plan.md` (steps, edge cases, risks). Next: post-MVP (calendar, village growth, Fabric). Requires JDK 21 (the system JDK 25 has not been tested).
+Plan approved in `docs/mvp-plan.md` (steps, edge cases, risks). Next: post-MVP (calendar, village growth); Fabric module builds but is untested at runtime. Requires JDK 21 (the system JDK 25 has not been tested).
 ## Open questions
 - None for the MVP.
 ## Gotchas

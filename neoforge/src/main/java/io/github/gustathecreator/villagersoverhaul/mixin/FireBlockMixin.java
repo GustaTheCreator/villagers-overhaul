@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Logs blocks consumed by fire inside a village (just before they are replaced), so they can be rebuilt. */
+/** NeoForge variant (its checkBurnOut has an extra Direction parameter). Logs blocks consumed by fire inside a village (just before they are replaced), so they can be rebuilt. */
 @Mixin(FireBlock.class)
 public abstract class FireBlockMixin {
     @Inject(method = "checkBurnOut", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))

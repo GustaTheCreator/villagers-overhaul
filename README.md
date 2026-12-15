@@ -1,6 +1,6 @@
 # Villagers Overhaul
 
-A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, inspired by Skyrim and Red Dead Redemption 2.
+A Minecraft 1.21.1 mod (NeoForge, and a Fabric build that has only been boot-checked) that gives villagers a life, inspired by Skyrim and Red Dead Redemption 2.
 
 ## What it does (MVP)
 
@@ -67,3 +67,7 @@ Early development: the MVP above works on NeoForge for Minecraft 1.21.1 and is c
 ## License
 
 [MIT](LICENSE). The project layout is based on the [MultiLoader-Template](https://github.com/jaredlll08/MultiLoader-Template) (CC0).
+
+## Fabric
+
+`./gradlew :fabric:build` makes `fabric/build/libs/villagers_overhaul-fabric-*.jar` (needs Fabric API). Settings live in `config/villagers_overhaul.properties` (same names as the table above, created with defaults on first run). Known gaps against NeoForge: wither and dragon block breaking is not logged for repair, and there are no GameTests. The Fabric build starts and its fire mixin applies, but gameplay has not been run on it yet.

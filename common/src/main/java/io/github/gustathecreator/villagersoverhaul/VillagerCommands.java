@@ -20,14 +20,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 
 /** `/villagers date | village | donate | location add|list`. */
-final class VillagerCommands {
+public final class VillagerCommands {
     private static final SuggestionProvider<CommandSourceStack> TYPES = (c, b) -> SharedSuggestionProvider.suggest(Location.TYPES, b);
 
     private static final SuggestionProvider<CommandSourceStack> BLUEPRINTS = (c, b) -> SharedSuggestionProvider.suggest(io.github.gustathecreator.villagersoverhaul.building.Blueprints.names(), b);
 
     private VillagerCommands() {}
 
-    static void register(CommandDispatcher<CommandSourceStack> d) {
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("villagers")
                 .then(Commands.literal("date").executes(VillagerCommands::date))
                 .then(Commands.literal("village").executes(VillagerCommands::village))

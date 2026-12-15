@@ -65,3 +65,4 @@
 2026-12-15 — Name pool chosen by the villager's biome (default, arid, tropical) — cultures without a datapack reload; more cultures are one file plus one case
 2026-12-15 — Lifespan is opt-in (`lifespanDays`, default 0), counted from first sight, one death per village per day, never below 2 adults — avoids surprising existing worlds and mass die-offs
 2026-12-15 — Repair also logs enderman pickups (mixin on EndermanTakeBlockGoal); bed heads and door tops cost nothing to rebuild
+2026-12-15 — Fabric module added (Loom 1.8.13, Fabric API 0.116.19); VillagerCommands and Harm moved to common, FireBlockMixin split per loader (NeoForge adds a Direction parameter to checkBurnOut) — only registration/events stay loader-specific
