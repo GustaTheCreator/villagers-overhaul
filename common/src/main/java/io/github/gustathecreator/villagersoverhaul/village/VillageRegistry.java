@@ -28,6 +28,7 @@ public final class VillageRegistry extends SavedData {
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
     private final java.util.Map<Long, Long> donated = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> penalty = new java.util.HashMap<>();
+    private final java.util.Map<Long, Integer> hungry = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastSeen = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
@@ -78,6 +79,18 @@ public final class VillageRegistry extends SavedData {
     public void addPenalty(Village village, int points) {
         penalty.merge(village.center().asLong(), (long) points, Long::sum);
         setDirty();
+    }
+
+    /** Consecutive days the village has had no food. */
+    public int hungryDays(Village village) {
+        return hungry.getOrDefault(village.center().asLong(), 0);
+    }
+
+    public void setHungryDays(Village village, int days) {
+        if (hungryDays(village) != days) {
+            hungry.put(village.center().asLong(), days);
+            setDirty();
+        }
     }
 
     public void addDonation(Village village, int items) {
@@ -191,6 +204,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag pn = new CompoundTag();
         penalty.forEach((k, v) -> pn.putLong(Long.toString(k), v));
         tag.put("penalty", pn);
+        CompoundTag hg = new CompoundTag();
+        hungry.forEach((k, v) -> hg.putInt(Long.toString(k), v));
+        tag.put("hungry", hg);
         CompoundTag ls = new CompoundTag();
         lastSeen.forEach((k, v) -> ls.putLong(Long.toString(k), v));
         tag.put("lastSeen", ls);
@@ -228,6 +244,10 @@ public final class VillageRegistry extends SavedData {
         CompoundTag pn = tag.getCompound("penalty");
         for (String k : pn.getAllKeys()) {
             r.penalty.put(Long.parseLong(k), pn.getLong(k));
+        }
+        CompoundTag hg = tag.getCompound("hungry");
+        for (String k : hg.getAllKeys()) {
+            r.hungry.put(Long.parseLong(k), hg.getInt(k));
         }
         CompoundTag ls = tag.getCompound("lastSeen");
         for (String k : ls.getAllKeys()) {

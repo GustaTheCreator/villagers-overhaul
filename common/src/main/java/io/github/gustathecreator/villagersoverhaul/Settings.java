@@ -22,5 +22,8 @@ public final class Settings {
     /** The last day of each calendar week is a rest day: no work, villagers gather instead. */
     public static volatile boolean restDays = true;
 
+    /** Days in a row without food before a village with a board loses a villager; 0 turns it off. */
+    public static volatile int starveDays = 5;
+
     private Settings() {}
 }

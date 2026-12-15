@@ -260,6 +260,32 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "starve1", timeoutTicks = 200)
+    public static void hungryVillageWithBoardLosesOneAdult(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
+        Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(40, () -> {
+            var village = reg.villageFor(level, a.blockPosition());
+            var boardPos = h.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+            level.setBlockAndUpdate(boardPos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("villagers_overhaul:town_hall_board")).defaultBlockState());
+            reg.registerBoard(village, boardPos);
+            var stock = reg.stockOf(village);
+            for (String f : io.github.gustathecreator.villagersoverhaul.village.VillageNeeds.FOOD) {
+                stock.take(f, stock.count(f));
+            }
+            int old = io.github.gustathecreator.villagersoverhaul.Settings.starveDays;
+            io.github.gustathecreator.villagersoverhaul.Settings.starveDays = 1;
+            boolean died = io.github.gustathecreator.villagersoverhaul.village.Starvation.tick(level, reg, village);
+            io.github.gustathecreator.villagersoverhaul.Settings.starveDays = old;
+            level.removeBlock(boardPos, false);
+            h.assertTrue(died, "nobody starved");
+            h.assertTrue(a.isDeadOrDying() != b.isDeadOrDying(), "exactly one should die");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

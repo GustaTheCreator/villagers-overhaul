@@ -15,5 +15,6 @@ public final class VillageDaily {
         CatchUp.apply(level, reg, village, day);
         PopulationGrowth.tick(level, reg, village, day);
         Repair.tick(level, reg, village);
+        Starvation.tick(level, reg, village);
     }
 }
