@@ -316,6 +316,8 @@ public class RoutineGameTests {
             h.assertTrue(site != null, "hut blueprint not loaded");
             int placed = io.github.gustathecreator.villagersoverhaul.building.Construction.tick(level, reg, village);
             h.assertTrue(placed == 0, "built without material");
+            String status = io.github.gustathecreator.villagersoverhaul.building.Construction.status(stock, site);
+            h.assertTrue(status.startsWith("hut 0%") && status.contains("needs"), "status: " + status);
             for (String id : new String[] {"oak_planks", "acacia_planks", "spruce_planks", "cobblestone"}) {
                 stock.add("minecraft:" + id, 200);
             }

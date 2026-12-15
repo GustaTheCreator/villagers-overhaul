@@ -6,7 +6,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 
 - **Names:** every villager gets a persistent name, unique among nearby villagers (a duplicate is renamed).
 - **Village names:** every village gets a name; players see a "Welcome to <name>" title when they enter.
-- **Town Hall board:** craft it (8 oak planks around paper), place it in a village and right-click: post-its show the village facts and needs, plus the stock. A chest on its side is the village storage; shift-click an inventory item on the board to donate it. Needs and growth read that stock.
+- **Town Hall board:** craft it (8 oak planks around paper), place it in a village and right-click: post-its show the village facts and needs, plus the stock; builds under way show their progress and the item they wait for. A chest on its side is the village storage; shift-click an inventory item on the board to donate it. Needs and growth read that stock.
 - **Reputation and prices:** donating (board or `/villagers donate`) raises the village's reputation (1 per 8 items); reputation gives trade discounts up to 25%, and food trades cost more while the village is short of food.
 - **Catch-up:** days a village spent unloaded add the farmers' output to its stock when it loads again (max 10 days).
 - **Repair:** blocks destroyed by explosions, fire or mob griefing inside a village are logged and rebuilt a few per day, one item each from the village stock.

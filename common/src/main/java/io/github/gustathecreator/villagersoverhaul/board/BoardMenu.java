@@ -74,7 +74,12 @@ public final class BoardMenu extends ChestMenu {
                 view.setItem(n++, s);
             }
         }
-        if (needs.isEmpty()) {
+        for (var site : reg.buildSitesOf(village)) {
+            if (n < 18) {
+                view.setItem(n++, note(Component.literal("Building: " + io.github.gustathecreator.villagersoverhaul.building.Construction.status(stock, site))));
+            }
+        }
+        if (n == 9) {
             view.setItem(9, note(Component.literal("Nothing needed")));
         }
         int k = 18;

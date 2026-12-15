@@ -54,6 +54,27 @@ public final class Construction {
         return level.getBiome(new BlockPos(cx, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), cz)).unwrapKey().map(k -> k.location().getPath()).orElse("plains");
     }
 
+    /** Board lines for a site: "hut 45%" and, when stuck, "hut needs spruce_planks". */
+    public static String status(io.github.gustathecreator.villagersoverhaul.village.VillageStock stock, BuildSite site) {
+        Blueprint bp = Blueprints.get(site.blueprint);
+        if (bp == null) {
+            return site.blueprint;
+        }
+        int total = bp.steps().size();
+        String line = site.blueprint + " " + (total == 0 ? 100 : site.progress * 100 / total) + "%";
+        if (site.progress < total) {
+            String st = BiomeStyle.substitute(site.style, bp.steps().get(site.progress).state());
+            if (!st.contains("part=head") && !st.contains("half=upper") && !st.equals("minecraft:air")) {
+                int i = st.indexOf('[');
+                String id = i < 0 ? st : st.substring(0, i);
+                if (stock.count(id) < 1) {
+                    line += " needs " + id.replace("minecraft:", "");
+                }
+            }
+        }
+        return line;
+    }
+
     /** Free pieces: air, fluids, items-less blocks, and the second half of beds and doors. */
     static boolean free(BlockState s) {
         return s.isAir() || s.getBlock().asItem() == net.minecraft.world.item.Items.AIR
