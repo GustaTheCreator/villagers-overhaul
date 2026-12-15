@@ -4,6 +4,7 @@ A Minecraft 1.21.1 mod (NeoForge, and a Fabric build that has only been boot-che
 
 ## What it does (MVP)
 
+- **Work tasks:** farmers, librarians, cartographers, smiths, masons, butchers, fletchers, shepherds, fishermen, leatherworkers and clerics hold their tool and show a work effect at their job site.
 - **Names:** every villager gets a persistent name, unique among nearby villagers (a duplicate is renamed).
 - **Village names:** every village gets a name; players see a "Welcome to <name>" title when they enter.
 - **Town Hall board:** craft it (8 oak planks around paper), place it in a village and right-click: post-its show the village facts and needs, plus the stock; builds under way show their progress and the item they wait for. A chest on its side is the village storage; shift-click an inventory item on the board to donate it. Needs and growth read that stock.
@@ -16,7 +17,7 @@ A Minecraft 1.21.1 mod (NeoForge, and a Fabric build that has only been boot-che
 - **Languages:** block names in en, pt-PT, pt-BR, es, fr, de.
 - **Starvation:** a village with a Town Hall board and no food for `starveDays` days in a row loses its longest-lived adult (never the last one).
 - **Location markers:** place a Market, Park, Tavern or Town Square Marker block (shapeless: planks + emerald / sapling / bread / stone) to mark a 13x13 area around it; breaking it removes the area. Villagers gather at marked locations while socialising.
-- **Construction:** `/villagers build <blueprint>` (op) starts a building at your position (`hut`, `farm_plot`; datapacks can add more under `data/<ns>/blueprints/`). With `autoBuild`, a village short of beds that has a board and the stock for a hut starts one itself; on a food shortage it builds `farm_plot`s up to one per 4 villagers. New buildings face the nearest dirt path (or the village centre). Villagers place `buildPerDay` blocks a day, one item each from the village stock, with a cobblestone foundation and oak swapped for the local biome's wood.
+- **Construction:** `/villagers build <blueprint>` (op) starts a building at your position (`hut`, `farm_plot`; datapacks can add more under `data/<ns>/blueprints/`). With `autoBuild`, a village short of beds that has a board and the stock for a hut starts one itself; on a food shortage it builds `farm_plot`s up to one per 4 villagers. New buildings face the nearest dirt path (or the village centre); in deserts, badlands and savannas the hut is sandstone (`hut_arid`), in snowy biomes spruce (`hut_snowy`) — a datapack can add `<name>_arid` or `<name>_snowy` for any blueprint. Villagers place `buildPerDay` blocks a day, one item each from the village stock, with a cobblestone foundation and oak swapped for the local biome's wood.
 - **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1.7 real hours at the default 5).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.

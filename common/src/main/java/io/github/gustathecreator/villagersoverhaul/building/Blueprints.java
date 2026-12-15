@@ -22,6 +22,12 @@ public class Blueprints extends SimpleJsonResourceReloadListener {
         return all.get(name);
     }
 
+    /** The biome's variant of a blueprint ("hut" becomes "hut_arid" in a desert) when one exists, else the plain one. */
+    public static String variantName(String name, String biomePath) {
+        String v = name + BiomeStyle.variant(biomePath);
+        return all.containsKey(v) ? v : name;
+    }
+
     public static java.util.Set<String> names() {
         return all.keySet();
     }

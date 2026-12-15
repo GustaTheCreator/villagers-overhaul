@@ -66,3 +66,5 @@
 2026-12-15 — Lifespan is opt-in (`lifespanDays`, default 0), counted from first sight, one death per village per day, never below 2 adults — avoids surprising existing worlds and mass die-offs
 2026-12-15 — Repair also logs enderman pickups (mixin on EndermanTakeBlockGoal); bed heads and door tops cost nothing to rebuild
 2026-12-15 — Fabric module added (Loom 1.8.13, Fabric API 0.116.19); VillagerCommands and Harm moved to common, FireBlockMixin split per loader (NeoForge adds a Direction parameter to checkBurnOut) — only registration/events stay loader-specific
+2026-12-15 — Work tasks are a profession-to-craft table (tool, particle, sound); vanilla has no baker/forester/beekeeper/gardener professions, so those stay out — only vanilla professions are supported
+2026-12-15 — Blueprint variants by biome via name suffix (`hut_arid`, `hut_snowy`); AutoBuild picks the variant when it exists — datapacks add variants without code

@@ -31,4 +31,15 @@ public final class BiomeStyle {
         String wood = wood(biomePath);
         return state.startsWith(OAK) ? wood + state.substring(OAK.length()) : state;
     }
+
+    /** Blueprint variant suffix for a biome: "_arid", "_snowy" or "" (the plain blueprint). Pure. */
+    public static String variant(String biomePath) {
+        if (biomePath.contains("desert") || biomePath.contains("badlands") || biomePath.contains("savanna")) {
+            return "_arid";
+        }
+        if (biomePath.contains("snowy") || biomePath.contains("frozen") || biomePath.contains("grove") || biomePath.contains("ice")) {
+            return "_snowy";
+        }
+        return "";
+    }
 }

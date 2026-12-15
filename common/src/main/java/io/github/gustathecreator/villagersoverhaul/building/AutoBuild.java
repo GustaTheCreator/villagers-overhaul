@@ -63,12 +63,14 @@ public final class AutoBuild {
         for (int[] at : SiteFinder.candidates(c.getX(), c.getZ())) {
             if (fits(level, reg, village, bp, at[0], at[1])) {
                 String style = Construction.styleAt(level, bp, at[0], at[1]);
-                for (var need : bp.cost().entrySet()) {
+                String variant = Blueprints.variantName(name, style);
+                Blueprint use = Blueprints.get(variant);
+                for (var need : use.cost().entrySet()) {
                     if (stock.count(BiomeStyle.substitute(style, need.getKey())) < need.getValue()) {
                         return null; // flat spot found but not enough material: wait
                     }
                 }
-                return Construction.start(level, reg, name, at[0], at[1]);
+                return Construction.start(level, reg, variant, at[0], at[1]);
             }
         }
         return null;

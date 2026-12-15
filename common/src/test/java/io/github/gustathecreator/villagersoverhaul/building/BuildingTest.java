@@ -64,4 +64,11 @@ class BuildingTest {
         assertEquals(null, AutoBuild.choose(0, true, 8, 2));
         assertEquals(null, AutoBuild.choose(0, false, 8, 0));
     }
+
+    @Test
+    void biomeVariants() {
+        assertEquals("_arid", BiomeStyle.variant("desert"));
+        assertEquals("_snowy", BiomeStyle.variant("snowy_plains"));
+        assertEquals("", BiomeStyle.variant("plains"));
+    }
 }

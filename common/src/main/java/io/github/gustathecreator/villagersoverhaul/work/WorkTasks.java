@@ -49,37 +49,46 @@ public final class WorkTasks {
         if (held.isEmpty()) {
             v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(tool));
         }
-        effect(level, v, site, tool);
+        effect(level, v, site, CRAFTS.get(v.getVillagerData().getProfession()));
     }
 
-    private static void effect(ServerLevel level, Villager v, GlobalPos site, Item tool) {
+    /** What a profession holds and shows while working: tool, particle, optional sound. */
+    private record Craft(Item tool, net.minecraft.core.particles.SimpleParticleType particle, int count, double yOffset, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {}
+
+    private static final java.util.Map<VillagerProfession, Craft> CRAFTS = new java.util.HashMap<>();
+
+    static {
+        CRAFTS.put(VillagerProfession.FARMER, new Craft(Items.IRON_HOE, ParticleTypes.HAPPY_VILLAGER, 2, 1.1, null, 0, 0));
+        CRAFTS.put(VillagerProfession.LIBRARIAN, new Craft(Items.BOOK, ParticleTypes.ENCHANT, 6, 1.2, SoundEvents.BOOK_PAGE_TURN, 0.6f, 1.0f));
+        CRAFTS.put(VillagerProfession.CARTOGRAPHER, new Craft(Items.MAP, ParticleTypes.ENCHANT, 4, 1.2, SoundEvents.BOOK_PAGE_TURN, 0.5f, 1.2f));
+        Craft smith = new Craft(Items.IRON_PICKAXE, ParticleTypes.LAVA, 2, 1.0, SoundEvents.ANVIL_USE, 0.3f, 1.4f);
+        CRAFTS.put(VillagerProfession.ARMORER, smith);
+        CRAFTS.put(VillagerProfession.WEAPONSMITH, smith);
+        CRAFTS.put(VillagerProfession.TOOLSMITH, smith);
+        CRAFTS.put(VillagerProfession.MASON, new Craft(Items.IRON_PICKAXE, ParticleTypes.CLOUD, 3, 1.0, SoundEvents.STONE_BREAK, 0.4f, 1.0f));
+        CRAFTS.put(VillagerProfession.BUTCHER, new Craft(Items.IRON_AXE, ParticleTypes.CRIT, 3, 1.0, null, 0, 0));
+        CRAFTS.put(VillagerProfession.FLETCHER, new Craft(Items.BOW, ParticleTypes.CRIT, 2, 1.0, null, 0, 0));
+        CRAFTS.put(VillagerProfession.SHEPHERD, new Craft(Items.SHEARS, ParticleTypes.CLOUD, 2, 1.0, SoundEvents.SHEEP_SHEAR, 0.4f, 1.0f));
+        CRAFTS.put(VillagerProfession.FISHERMAN, new Craft(Items.FISHING_ROD, ParticleTypes.SPLASH, 4, 1.1, SoundEvents.FISHING_BOBBER_SPLASH, 0.3f, 1.0f));
+        CRAFTS.put(VillagerProfession.LEATHERWORKER, new Craft(Items.LEATHER, ParticleTypes.CRIT, 2, 1.0, null, 0, 0));
+        CRAFTS.put(VillagerProfession.CLERIC, new Craft(Items.POTION, ParticleTypes.WITCH, 3, 1.2, null, 0, 0));
+    }
+
+    private static void effect(ServerLevel level, Villager v, GlobalPos site, Craft craft) {
         var p = site.pos();
         v.swing(InteractionHand.MAIN_HAND);
-        if (tool == Items.IRON_HOE) {
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 2, 0.3, 0.2, 0.3, 0);
-        } else if (tool == Items.BOOK) {
-            level.sendParticles(ParticleTypes.ENCHANT, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.5);
-            level.playSound(null, p, SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 0.6f, 1.0f);
-        } else {
-            level.sendParticles(ParticleTypes.LAVA, p.getX() + 0.5, p.getY() + 1.0, p.getZ() + 0.5, 2, 0.2, 0.1, 0.2, 0);
-            level.playSound(null, p, SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.3f, 1.4f);
+        level.sendParticles(craft.particle(), p.getX() + 0.5, p.getY() + craft.yOffset(), p.getZ() + 0.5, craft.count(), 0.3, 0.2, 0.3, 0.05);
+        if (craft.sound() != null) {
+            level.playSound(null, p, craft.sound(), SoundSource.NEUTRAL, craft.volume(), craft.pitch());
         }
     }
 
     static Item toolFor(VillagerProfession prof) {
-        if (prof == VillagerProfession.FARMER) {
-            return Items.IRON_HOE;
-        }
-        if (prof == VillagerProfession.LIBRARIAN) {
-            return Items.BOOK;
-        }
-        if (prof == VillagerProfession.ARMORER || prof == VillagerProfession.WEAPONSMITH || prof == VillagerProfession.TOOLSMITH) {
-            return Items.IRON_PICKAXE;
-        }
-        return null;
+        Craft c = CRAFTS.get(prof);
+        return c == null ? null : c.tool();
     }
 
     private static boolean isOurTool(ItemStack s) {
-        return s.is(Items.IRON_HOE) || s.is(Items.BOOK) || s.is(Items.IRON_PICKAXE);
+        return CRAFTS.values().stream().anyMatch(c -> s.is(c.tool()));
     }
 }
