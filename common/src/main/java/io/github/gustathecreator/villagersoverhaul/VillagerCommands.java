@@ -36,6 +36,7 @@ public final class VillagerCommands {
                         .then(Commands.literal("status").executes(VillagerCommands::buildStatus))
                         .then(Commands.literal("cancel").executes(VillagerCommands::buildCancel))
                         .then(Commands.argument("blueprint", StringArgumentType.word()).suggests(BLUEPRINTS).executes(VillagerCommands::build)))
+                .then(Commands.literal("demolish").requires(s -> s.hasPermission(2)).executes(VillagerCommands::demolish))
                 .then(Commands.literal("location")
                         .then(Commands.literal("list").executes(VillagerCommands::listLocations))
                         .then(Commands.literal("add").requires(s -> s.hasPermission(2))
@@ -133,6 +134,22 @@ public final class VillagerCommands {
         return say(c, "Cancelled " + n + " build site(s) of " + v.name());
     }
 
+    /** Takes down the building (finished or under way) nearest to the sender and refunds what it paid. */
+    private static int demolish(CommandContext<CommandSourceStack> c) {
+        var level = c.getSource().getLevel();
+        Village v = here(c);
+        if (v == null) {
+            return fail(c, "No village here");
+        }
+        var reg = VillageRegistry.get(level);
+        var site = io.github.gustathecreator.villagersoverhaul.building.Demolition.nearest(reg, v, BlockPos.containing(c.getSource().getPosition()));
+        if (site == null) {
+            return fail(c, "No building to demolish");
+        }
+        int refunded = io.github.gustathecreator.villagersoverhaul.building.Demolition.demolish(level, reg, v, site);
+        return say(c, "Demolished " + site.blueprint + " at " + site.origin.toShortString() + ", " + refunded + " items back to the stock");
+    }
+
     private static int buildStatus(CommandContext<CommandSourceStack> c) {
         var level = c.getSource().getLevel();
         var reg = VillageRegistry.get(level);
@@ -140,7 +157,14 @@ public final class VillagerCommands {
         for (var v : reg.villages) {
             for (var s : reg.buildSitesOf(v)) {
                 var bp = io.github.gustathecreator.villagersoverhaul.building.Blueprints.get(s.blueprint);
-                say(c, v.name() + ": " + s.blueprint + " at " + s.origin.toShortString() + " " + s.progress + "/" + (bp == null ? "?" : bp.steps().size()));
+                say(c, v.name() + ": " + s.blueprint + " at " + s.origin.toShortString() + " " + s.progress + "/" + (bp == null ? "?" : bp.steps().size())
+                        + (io.github.gustathecreator.villagersoverhaul.building.Construction.blocker(level, s) == null ? "" : " blocked by " + io.github.gustathecreator.villagersoverhaul.building.Construction.blocker(level, s)));
+                n++;
+            }
+        }
+        for (var v : reg.villages) {
+            for (var s : reg.finishedOf(v)) {
+                say(c, v.name() + ": " + s.blueprint + " at " + s.origin.toShortString() + " finished" + (io.github.gustathecreator.villagersoverhaul.building.Obsolete.is(s) ? " (obsolete: empty " + s.emptyDays + " days)" : ""));
                 n++;
             }
         }

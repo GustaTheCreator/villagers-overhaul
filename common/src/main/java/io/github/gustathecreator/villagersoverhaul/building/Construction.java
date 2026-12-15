@@ -37,12 +37,14 @@ public final class Construction {
         }
         int cx = x + bp.width() / 2;
         int cz = z + bp.depth() / 2;
-        BlockPos origin = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), z);
+        BlockPos origin = new BlockPos(x, Terrain.surface(level, cx, cz), z);
         String style = styleAt(level, bp, x, z);
         BuildSite site = new BuildSite(blueprint, origin, style, 0);
         BlockPos road = roadTarget(level, reg.villageFor(level, origin), cx, cz);
         site.rotation = SiteFinder.quarterTurns(road.getX() - cx, road.getZ() - cz);
-        reg.buildSitesOf(reg.villageFor(level, origin)).add(site);
+        var list = reg.buildSitesOf(reg.villageFor(level, origin));
+        list.add(site);
+        list.sort(java.util.Comparator.comparingInt(o -> Priority.rank(o.blueprint))); // stable: beds, food, then the rest
         reg.setDirty();
         return site;
     }
@@ -79,6 +81,12 @@ public final class Construction {
     }
 
     /** Board lines for a site: "hut 45%" and, when stuck, "hut needs spruce_planks". */
+    public static String status(ServerLevel level, io.github.gustathecreator.villagersoverhaul.village.VillageStock stock, BuildSite site) {
+        String line = status(stock, site);
+        String blocker = blocker(level, site);
+        return blocker == null ? line : line + " blocked by " + blocker;
+    }
+
     public static String status(io.github.gustathecreator.villagersoverhaul.village.VillageStock stock, BuildSite site) {
         Blueprint bp = Blueprints.get(site.blueprint);
         if (bp == null) {
@@ -118,7 +126,7 @@ public final class Construction {
         }
         int placed = 0;
         var done = new java.util.ArrayList<BuildSite>();
-        for (BuildSite site : sites) {
+        for (BuildSite site : Priority.order(level, reg, village)) {
             Blueprint bp = Blueprints.get(site.blueprint);
             if (bp == null) {
                 done.add(site);
@@ -137,6 +145,7 @@ public final class Construction {
             if (site.progress >= bp.steps().size()) {
                 done.add(site);
                 reg.addBuilt(village, site.blueprint);
+                reg.finishedOf(village).add(site);
             }
             if (budget <= 0) {
                 break;
@@ -162,9 +171,26 @@ public final class Construction {
         if (bp == null || site.progress >= bp.steps().size()) {
             return null;
         }
-        Blueprint.Step step = bp.steps().get(site.progress);
+        return posOf(site, bp, site.progress);
+    }
+
+    /** The world position of step {@code i} of a site. */
+    public static BlockPos posOf(BuildSite site, Blueprint bp, int i) {
+        Blueprint.Step step = bp.steps().get(i);
         int[] off = SiteFinder.rotate(step.dx(), step.dz(), bp.width(), bp.depth(), site.rotation);
         return site.origin.offset(off[0], step.dy(), off[1]);
+    }
+
+    /** The block state a step places for this site: biome style and rotation applied. */
+    public static BlockState stateOf(ServerLevel level, BuildSite site, Blueprint.Step step) {
+        String text = BiomeStyle.substitute(site.style, step.state());
+        BlockState state;
+        try {
+            state = BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), text, false).blockState();
+        } catch (CommandSyntaxException e) {
+            state = Blocks.AIR.defaultBlockState();
+        }
+        return state.rotate(net.minecraft.world.level.block.Rotation.values()[site.rotation & 3]);
     }
 
     /** Marks a finished site as built. Returns true when the site was complete. */
@@ -176,6 +202,7 @@ public final class Construction {
         reg.buildSitesOf(village).remove(site);
         if (bp != null) {
             reg.addBuilt(village, site.blueprint);
+            reg.finishedOf(village).add(site);
         }
         reg.setDirty();
         return true;
@@ -184,23 +211,24 @@ public final class Construction {
     /** Does the next step of a site: places a block (PLACED), moves past one that is already right (SKIPPED), or waits for material or a loaded chunk (BLOCKED). */
     public static Step place(ServerLevel level, VillageRegistry reg, Village village, BuildSite site, Blueprint bp, int effectIndex) {
         Blueprint.Step step = bp.steps().get(site.progress);
-        String text = BiomeStyle.substitute(site.style, step.state());
-        BlockState state;
-        try {
-            state = BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), text, false).blockState();
-        } catch (CommandSyntaxException e) {
-            state = Blocks.AIR.defaultBlockState();
-        }
-        state = state.rotate(net.minecraft.world.level.block.Rotation.values()[site.rotation & 3]);
+        BlockState state = stateOf(level, site, step);
         BlockPos pos = nextPos(site);
         if (!level.isLoaded(pos)) {
             return Step.BLOCKED;
         }
-        if (level.getBlockState(pos) == state) {
+        BlockState cur = level.getBlockState(pos);
+        if (cur == state) {
             site.progress++;
             return Step.SKIPPED;
         }
-        if (!free(state) && !BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()).toString(), 1)) {
+        if (isObstacle(cur, state)) {
+            return Step.BLOCKED; // a log, a rock or another building is in the way: reported by blocker()
+        }
+        if (step.dy() == 0 && Settings.levelTerrain) {
+            clearAbove(level, pos);
+        }
+        boolean paid = !free(state);
+        if (paid && !BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()).toString(), 1)) {
             return Step.BLOCKED; // out of material: wait for the stock to be refilled
         }
         if (step.dy() == 0 && !state.isAir()) {
@@ -209,8 +237,41 @@ public final class Construction {
         boolean twoPart = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
         level.setBlock(pos, state, twoPart ? 18 : 3); // two-part blocks must not be shape-updated before their other half exists
         io.github.gustathecreator.villagersoverhaul.village.Repair.effect(level, pos, state, effectIndex);
+        if (paid) {
+            site.paid.set(site.progress);
+        }
         site.progress++;
         return Step.PLACED;
+    }
+
+    /** True when the block already at a step's position may not be overwritten: not clearable, not natural ground to cut, not the same block. */
+    private static boolean isObstacle(BlockState cur, BlockState wanted) {
+        if (cur.is(wanted.getBlock()) || Terrain.clearable(cur)) {
+            return false;
+        }
+        return !(Settings.levelTerrain && Terrain.natural(cur));
+    }
+
+    /** Name of the block stopping a site's next step, or null when nothing does. */
+    public static String blocker(ServerLevel level, BuildSite site) {
+        Blueprint bp = Blueprints.get(site.blueprint);
+        BlockPos pos = nextPos(site);
+        if (bp == null || pos == null || !level.isLoaded(pos)) {
+            return null;
+        }
+        BlockState cur = level.getBlockState(pos);
+        return isObstacle(cur, stateOf(level, site, bp.steps().get(site.progress))) ? BuiltInRegistries.BLOCK.getKey(cur.getBlock()).getPath() : null;
+    }
+
+    /** Cuts natural ground and plants out of the column above a floor block so the building has headroom. */
+    private static void clearAbove(ServerLevel level, BlockPos floor) {
+        for (int i = 1; i <= 8; i++) {
+            BlockPos p = floor.above(i);
+            BlockState s = level.getBlockState(p);
+            if (!s.isAir() && (Terrain.clearable(s) || Terrain.natural(s))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
     }
 
     /** Fills air or fluid under a floor block with cobblestone, a few blocks down, while the stock lasts. */

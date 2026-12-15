@@ -54,7 +54,7 @@ public final class Builders {
         if (sites.isEmpty() || Settings.buildPerDay <= 0) {
             return;
         }
-        BuildSite site = sites.get(0);
+        BuildSite site = Priority.order(level, reg, village).get(0);
         BlockPos at = Construction.nextPos(site);
         if (at == null) {
             Construction.tick(level, reg, village); // finish a complete site, drop an unknown blueprint

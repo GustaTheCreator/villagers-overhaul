@@ -9,6 +9,8 @@ public final class SiteFinder {
     public static final int RING_STEP = 8;
     public static final int RINGS = 4;
     public static final int MAX_SLOPE = 2;
+    /** Largest height difference across a footprint that levelling (cut and fill) still copes with. */
+    public static final int MAX_LEVELLED = 4;
 
     private SiteFinder() {}
 
@@ -30,13 +32,18 @@ public final class SiteFinder {
 
     /** True when the highest and lowest sampled surface differ by at most MAX_SLOPE. */
     public static boolean flat(int... heights) {
+        return flatWithin(MAX_SLOPE, heights);
+    }
+
+    /** True when the highest and lowest sampled surface differ by at most {@code max}. */
+    public static boolean flatWithin(int max, int... heights) {
         int lo = Integer.MAX_VALUE;
         int hi = Integer.MIN_VALUE;
         for (int h : heights) {
             lo = Math.min(lo, h);
             hi = Math.max(hi, h);
         }
-        return heights.length > 0 && hi - lo <= MAX_SLOPE;
+        return heights.length > 0 && hi - lo <= max;
     }
 
     /** True when two footprints (corner + size) overlap or touch within a one-block margin. */

@@ -42,7 +42,7 @@ public final class AutoBuild {
 
     /** As {@link #tick(ServerLevel, VillageRegistry, Village)} with given stats (null = measure them); lets tests fix the shortage. */
     public static BuildSite tick(ServerLevel level, VillageRegistry reg, Village village, VillageStats stats) {
-        if (!Settings.autoBuild || !reg.buildSitesOf(village).isEmpty()) {
+        if (!Settings.autoBuild || reg.buildSitesOf(village).size() >= Math.max(1, Settings.maxSites)) {
             return null;
         }
         BlockPos board = reg.boardOf(village);
@@ -76,7 +76,26 @@ public final class AutoBuild {
         return null;
     }
 
-    private static boolean fits(ServerLevel level, VillageRegistry reg, Village village, Blueprint bp, int x, int z) {
+    /** Nothing solid above the footprint's lowest floor (cave roofs, overhangs) up to the building's height. */
+    private static boolean roofFree(ServerLevel level, int x, int z, int w, int d, int[] heights) {
+        int floor = Integer.MAX_VALUE;
+        for (int h : heights) {
+            floor = Math.min(floor, h);
+        }
+        for (int dx = 0; dx < w; dx += 3) {
+            for (int dz = 0; dz < d; dz += 3) {
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz);
+                if (top > floor + MAX_BUILDING_HEIGHT) {
+                    return false; // something solid stands over the footprint
+                }
+            }
+        }
+        return true;
+    }
+
+    private static final int MAX_BUILDING_HEIGHT = 8;
+
+    public static boolean fits(ServerLevel level, VillageRegistry reg, Village village, Blueprint bp, int x, int z) {
         int w = Math.max(bp.width(), bp.depth()); // rotation may swap the sides
         int d = w;
         int[][] pts = {{x, z}, {x + w - 1, z}, {x, z + d - 1}, {x + w - 1, z + d - 1}, {x + w / 2, z + d / 2}};
@@ -85,14 +104,25 @@ public final class AutoBuild {
             if (!level.isLoaded(new BlockPos(pts[i][0], level.getMinBuildHeight(), pts[i][1]))) {
                 return false;
             }
-            int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pts[i][0], pts[i][1]);
-            hs[i] = h;
-            var ground = level.getBlockState(new BlockPos(pts[i][0], h - 1, pts[i][1]));
-            if (!ground.getFluidState().isEmpty() || ground.canBeReplaced()) {
-                        return false;
+            hs[i] = Terrain.surface(level, pts[i][0], pts[i][1]);
+        }
+        // every second column of the footprint must stand on natural, dry, non-ice ground: no lakes, no ice, nobody's building
+        for (int dx = 0; dx < w; dx += 2) {
+            for (int dz = 0; dz < d; dz += 2) {
+                int gx = x + dx;
+                int gz = z + dz;
+                if (!level.isLoaded(new BlockPos(gx, level.getMinBuildHeight(), gz))) {
+                    return false;
+                }
+                if (!Terrain.buildable(level.getBlockState(new BlockPos(gx, Terrain.groundY(level, gx, gz), gz)))) {
+                    return false;
+                }
             }
         }
-        if (!SiteFinder.flat(hs)) {
+        if (!SiteFinder.flatWithin(Settings.levelTerrain ? SiteFinder.MAX_LEVELLED : SiteFinder.MAX_SLOPE, hs)) {
+            return false;
+        }
+        if (!roofFree(level, x, z, w, d, hs)) {
             return false;
         }
         for (BuildSite other : reg.buildSitesOf(village)) {

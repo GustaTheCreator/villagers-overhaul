@@ -38,6 +38,18 @@ final class ModConfig {
             B.comment("A village short of beds, with a Town Hall board and enough stock, starts a hut by itself").define("autoBuild", true);
     private static final ModConfigSpec.IntValue LIFESPAN_DAYS =
             B.comment("Minecraft days an adult villager lives before dying of old age, counted from when the mod first saw it (0 = never)").defineInRange("lifespanDays", 0, 0, 1000000);
+    private static final ModConfigSpec.IntValue MAX_SITES =
+            B.comment("Build sites a village starts by itself at the same time (manual /villagers build ignores it)").defineInRange("maxSites", 1, 1, 20);
+    private static final ModConfigSpec.IntValue OBSOLETE_DAYS =
+            B.comment("Days a finished hut stays with nobody sleeping in it before it counts as obsolete (0 = never)").defineInRange("obsoleteDays", 7, 0, 1000);
+    private static final ModConfigSpec.BooleanValue RENOVATE =
+            B.comment("Villagers renovate run-down vanilla houses (missing walls or roof) from the village stock").define("renovate", true);
+    private static final ModConfigSpec.BooleanValue LEVEL_TERRAIN =
+            B.comment("Cut and fill uneven ground under a new building (paid from stock) instead of rejecting slopes").define("levelTerrain", true);
+    private static final ModConfigSpec.IntValue WORK_PARTICLE_PERCENT =
+            B.comment("Percentage of the work particles shown (0 = no particles, sounds stay)").defineInRange("workParticlePercent", 100, 0, 100);
+    private static final ModConfigSpec.ConfigValue<String> WORK_DISABLED =
+            B.comment("Comma separated professions without work effects, e.g. butcher,mason").define("workDisabled", "");
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -58,6 +70,12 @@ final class ModConfig {
                 Settings.starveDays = STARVE_DAYS.get();
                 Settings.growthDays = GROWTH_DAYS.get();
                 Settings.repairPerDay = REPAIR_PER_DAY.get();
+                Settings.maxSites = MAX_SITES.get();
+                Settings.obsoleteDays = OBSOLETE_DAYS.get();
+                Settings.renovate = RENOVATE.get();
+                Settings.levelTerrain = LEVEL_TERRAIN.get();
+                Settings.workParticlePercent = WORK_PARTICLE_PERCENT.get();
+                Settings.workDisabled = WORK_DISABLED.get();
                 Settings.daysPerWeek = DAYS_PER_WEEK.get();
                 Settings.daysPerMonth = DAYS_PER_MONTH.get();
                 Settings.monthsPerYear = MONTHS_PER_YEAR.get();

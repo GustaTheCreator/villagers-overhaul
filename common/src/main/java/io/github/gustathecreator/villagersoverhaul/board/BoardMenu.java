@@ -221,7 +221,7 @@ public final class BoardMenu extends AbstractContainerMenu {
         stat[2] = tr("food", food, food / Math.max(1, stats.population() * 2));
         stat[3] = tr("reputation", rep, (percent > 0 ? "-" : "+") + Math.abs(percent) + "%");
         stat[4] = rest ? tr("rest_day", date) : tr("today", date);
-        stat[5] = sites.isEmpty() ? tr("no_project") : tr("project", Construction.status(stock, sites.get(0)));
+        stat[5] = sites.isEmpty() ? tr("no_project") : tr("project", Construction.status(level, stock, sites.get(0)));
         for (int i = 0; i < STATS; i++) {
             texts.setItem(NEEDS + i, paper(stat[i]));
         }

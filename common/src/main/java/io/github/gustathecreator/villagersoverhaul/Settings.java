@@ -31,5 +31,23 @@ public final class Settings {
     public static volatile boolean autoBuild = true;
     public static volatile int lifespanDays = 0;
 
+    /** Build sites a village starts by itself at the same time (manual /villagers build ignores it) */
+    public static volatile int maxSites = 1;
+
+    /** Days a finished hut stays with nobody sleeping in it before it counts as obsolete (0 = never) */
+    public static volatile int obsoleteDays = 7;
+
+    /** Villagers renovate run-down vanilla houses (missing walls or roof) from the village stock */
+    public static volatile boolean renovate = true;
+
+    /** Cut and fill uneven ground under a new building (paid from stock) instead of rejecting slopes */
+    public static volatile boolean levelTerrain = true;
+
+    /** Percentage of the work particles shown (0 = no particles, sounds stay) */
+    public static volatile int workParticlePercent = 100;
+
+    /** Comma separated professions without work effects, e.g. butcher,mason */
+    public static volatile String workDisabled = "";
+
     private Settings() {}
 }

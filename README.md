@@ -67,6 +67,12 @@ NeoForge: `villagers_overhaul-common.toml`. Fabric: `config/villagers_overhaul.p
 | `autoBuild` | `true` | Villages start huts and farm plots by themselves, on flat ground 12-36 blocks from the centre |
 | `lifespanDays` | `0` | Days an adult lives before dying of old age (0 = never) |
 | `growthDays` | `5` | Days between new villagers (0 = off) |
+| `maxSites` | `1` | Auto-started build sites at once per village |
+| `obsoleteDays` | `7` | Days an unused hut takes to count as obsolete (0 = never) |
+| `renovate` | `true` | Renovate run-down vanilla houses from stock |
+| `levelTerrain` | `true` | Level slopes under new buildings instead of rejecting them |
+| `workParticlePercent` | `100` | Percent of work particles shown (0-100) |
+| `workDisabled` | `` | Professions without work effects (comma list) |
 | `daysPerWeek` | `7` | Days in a calendar week |
 | `daysPerMonth` | `28` | Days in a calendar month |
 | `monthsPerYear` | `12` | Months in a calendar year |

@@ -11,6 +11,10 @@ public final class BuildSite {
     public int progress;
     /** Clockwise quarter turns; the blueprint front (south) is turned toward the road. */
     public int rotation;
+    /** Steps that cost an item when placed (so demolition refunds exactly those). */
+    public final java.util.BitSet paid = new java.util.BitSet();
+    /** Days in a row a finished building had nobody sleeping in it. */
+    public int emptyDays;
 
     public BuildSite(String blueprint, BlockPos origin, String style, int progress) {
         this.blueprint = blueprint;
@@ -26,12 +30,16 @@ public final class BuildSite {
         c.putString("style", style);
         c.putInt("progress", progress);
         c.putInt("rotation", rotation);
+        c.putLongArray("paid", paid.toLongArray());
+        c.putInt("emptyDays", emptyDays);
         return c;
     }
 
     public static BuildSite load(CompoundTag c) {
         BuildSite s = new BuildSite(c.getString("blueprint"), BlockPos.of(c.getLong("origin")), c.getString("style"), c.getInt("progress"));
         s.rotation = c.getInt("rotation");
+        s.paid.or(java.util.BitSet.valueOf(c.getLongArray("paid")));
+        s.emptyDays = c.getInt("emptyDays");
         return s;
     }
 }

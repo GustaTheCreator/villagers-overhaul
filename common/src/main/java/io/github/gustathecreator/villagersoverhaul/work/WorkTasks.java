@@ -33,7 +33,7 @@ public final class WorkTasks {
         if (v.getVillagerData().getProfession() == VillagerProfession.FARMER && v.getBrain().isActive(Activity.WORK)) {
             FarmerHauling.update(v, level);
         }
-        Item tool = toolFor(v.getVillagerData().getProfession());
+        Item tool = disabled(v.getVillagerData().getProfession()) ? null : toolFor(v.getVillagerData().getProfession());
         GlobalPos site = v.getBrain().getMemory(MemoryModuleType.JOB_SITE).orElse(null);
         boolean working = tool != null && site != null && site.dimension() == level.dimension()
                 && v.getBrain().isActive(Activity.WORK)
@@ -77,10 +77,18 @@ public final class WorkTasks {
     private static void effect(ServerLevel level, Villager v, GlobalPos site, Craft craft) {
         var p = site.pos();
         v.swing(InteractionHand.MAIN_HAND);
-        level.sendParticles(craft.particle(), p.getX() + 0.5, p.getY() + craft.yOffset(), p.getZ() + 0.5, craft.count(), 0.3, 0.2, 0.3, 0.05);
+        int n = WorkFilter.scaled(craft.count(), Settings.workParticlePercent);
+        if (n > 0) {
+            level.sendParticles(craft.particle(), p.getX() + 0.5, p.getY() + craft.yOffset(), p.getZ() + 0.5, n, 0.3, 0.2, 0.3, 0.05);
+        }
         if (craft.sound() != null) {
             level.playSound(null, p, craft.sound(), SoundSource.NEUTRAL, craft.volume(), craft.pitch());
         }
+    }
+
+    private static boolean disabled(VillagerProfession prof) {
+        return !Settings.workDisabled.isEmpty()
+                && WorkFilter.inList(Settings.workDisabled, net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(prof).getPath());
     }
 
     public static Item toolFor(VillagerProfession prof) {
