@@ -14,3 +14,4 @@ Minecraft mod (NeoForge + Fabric) that brings villagers to life: names, their ow
 - Never: commit secrets, edit generated files, add deps without asking
 ## Pointers
 PRD.md (what/why) · ARCHITECTURE.md (how) · DESIGN_SYSTEM.md (UI) · CONTEXT.md (state) · docs/decisions.md (why we chose)
+Project skills (`.agents/skills/`): villagers-gametest · villagers-client-test · villagers-content · villagers-board-assets · villagers-loader-parity

@@ -29,3 +29,6 @@ run/
 
 # generated code graph (graphify)
 graphify-out/
+
+# local junction to .agents/skills for Claude Code
+.claude/skills
