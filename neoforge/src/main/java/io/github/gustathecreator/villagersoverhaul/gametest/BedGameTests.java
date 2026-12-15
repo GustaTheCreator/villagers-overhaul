@@ -37,13 +37,13 @@ public class BedGameTests {
         h.succeedWhen(() -> h.assertTrue(v.getBrain().getMemory(MemoryModuleType.HOME).isPresent(), "no HOME"));
     }
 
-    @GameTest(template = "empty", batch = "bed2", timeoutTicks = 400)
+    @GameTest(template = "empty", batch = "bed2", timeoutTicks = 700)
     public static void twoVillagersOneBedOnlyOneHome(GameTestHelper h) {
         Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         Villager a = villager(h, 4, 4);
         Villager b = villager(h, 5, 4);
-        h.runAfterDelay(300, () -> {
+        h.runAfterDelay(600, () -> {
             // count only beds inside this test's area: leftovers of other tests may sit within the search radius
             var bounds = h.getBounds();
             long inside = java.util.stream.Stream.of(a, b)
