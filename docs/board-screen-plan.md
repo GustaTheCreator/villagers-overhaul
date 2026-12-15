@@ -25,7 +25,7 @@ Replaces the 3x9 chest menu with its own screen. Mockup: left panel "stats", rig
 
 common (vanilla only):
 - `VillageNeeds.items(stats, stock, sites)`: pure, returns `List<ItemNeed(itemId, amount)>`; JUnit tests (beds short, food short, stalled build, all fine, cap of 6).
-- `BoardView` record: the six stat strings' source numbers + need list. Built server side, written to the menu's extra data buffer (`StreamCodec`).
+- No `BoardView`/codec: needs are display item slots and stat texts are named paper stacks in off-screen slots (vanilla slot sync). Implemented and verified in a real client (2026-12-15).
 - `BoardMenu` extends `AbstractContainerMenu`: one `DonationSlot` (mayPlace true, donate on place), player inventory slots, `quickMoveStack` into the donation slot, `stillValid` as now. Menu type created by the loader.
 - `BoardScreen` extends `AbstractContainerScreen`: draws the texture, stats, needs, hint. Client class in common behind no loader imports (vanilla `Screen` APIs only).
 
