@@ -15,7 +15,7 @@ import net.minecraft.world.entity.npc.Villager;
 public final class VillagerNaming {
     private static final double NEIGHBOUR_RADIUS = 96;
     // ponytail: names read from the classpath, not a datapack reload listener; move to datapack when content packs matter.
-    private static List<String> pool;
+    private static final java.util.Map<String, List<String>> pools = new java.util.HashMap<>();
 
     private VillagerNaming() {}
 
@@ -30,7 +30,7 @@ public final class VillagerNaming {
             }
         }
         long seed = villager.getUUID().getLeastSignificantBits();
-        villager.setCustomName(Component.literal(NameGenerator.generate(seed, pool(), taken)));
+        villager.setCustomName(Component.literal(NameGenerator.generate(seed, pool(villager), taken)));
     }
 
     /**
@@ -43,7 +43,7 @@ public final class VillagerNaming {
             return;
         }
         String mine = villager.getCustomName().getString();
-        if (!pool().contains(mine.replaceFirst(" [IVXLCDM]+$", ""))) {
+        if (!pool(villager).contains(mine.replaceFirst(" [IVXLCDM]+$", ""))) {
             return;
         }
         Set<String> taken = new HashSet<>();
@@ -56,18 +56,21 @@ public final class VillagerNaming {
             }
         }
         if (clash) {
-            villager.setCustomName(Component.literal(NameGenerator.generate(villager.getUUID().getLeastSignificantBits(), pool(), taken)));
+            villager.setCustomName(Component.literal(NameGenerator.generate(villager.getUUID().getLeastSignificantBits(), pool(villager), taken)));
         }
     }
 
-    private static List<String> pool() {
-        if (pool == null) {
-            try (var in = VillagerNaming.class.getResourceAsStream("/data/" + Constants.MOD_ID + "/names.json")) {
-                pool = List.of(new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), String[].class));
+    /** The name pool for the biome the villager stands in: names.json, names_arid.json or names_tropical.json. */
+    private static List<String> pool(Villager villager) {
+        String biome = villager.level().getBiome(villager.blockPosition()).unwrapKey().map(k -> k.location().getPath()).orElse("");
+        String culture = NameGenerator.culture(biome);
+        return pools.computeIfAbsent(culture, c -> {
+            String file = c.isEmpty() ? "names.json" : "names_" + c + ".json";
+            try (var in = VillagerNaming.class.getResourceAsStream("/data/" + Constants.MOD_ID + "/" + file)) {
+                return List.of(new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), String[].class));
             } catch (IOException e) {
-                throw new IllegalStateException("cannot read names.json", e);
+                throw new IllegalStateException("cannot read " + file, e);
             }
-        }
-        return pool;
+        });
     }
 }

@@ -29,6 +29,7 @@ public final class VillageRegistry extends SavedData {
     private final java.util.Map<Long, Long> donated = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> penalty = new java.util.HashMap<>();
     private final java.util.Map<Long, java.util.Map<String, Integer>> built = new java.util.HashMap<>();
+    private final java.util.Map<java.util.UUID, Long> born = new java.util.HashMap<>();
     private final java.util.Map<Long, Integer> hungry = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastSeen = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
@@ -135,6 +136,23 @@ public final class VillageRegistry extends SavedData {
         return stocks.computeIfAbsent(village.center().asLong(), k -> new VillageStock());
     }
 
+    /** Day a villager was first seen (set to today on first call). */
+    public long bornDay(java.util.UUID id, long today) {
+        Long d = born.get(id);
+        if (d == null) {
+            born.put(id, today);
+            setDirty();
+            return today;
+        }
+        return d;
+    }
+
+    public void forgetBorn(java.util.UUID id) {
+        if (born.remove(id) != null) {
+            setDirty();
+        }
+    }
+
     /** How many buildings of a blueprint the village has finished. */
     public int builtCount(Village village, String blueprint) {
         return built.getOrDefault(village.center().asLong(), java.util.Map.of()).getOrDefault(blueprint, 0);
@@ -231,6 +249,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag hg = new CompoundTag();
         hungry.forEach((k, v) -> hg.putInt(Long.toString(k), v));
         tag.put("hungry", hg);
+        CompoundTag bn = new CompoundTag();
+        born.forEach((k, v) -> bn.putLong(k.toString(), v));
+        tag.put("born", bn);
         CompoundTag bt = new CompoundTag();
         built.forEach((k, m) -> {
             CompoundTag one = new CompoundTag();
@@ -290,6 +311,10 @@ public final class VillageRegistry extends SavedData {
             CompoundTag one = bt.getCompound(k);
             one.getAllKeys().forEach(n -> m.put(n, one.getInt(n)));
             r.built.put(Long.parseLong(k), m);
+        }
+        CompoundTag bn = tag.getCompound("born");
+        for (String k : bn.getAllKeys()) {
+            r.born.put(java.util.UUID.fromString(k), bn.getLong(k));
         }
         CompoundTag hg = tag.getCompound("hungry");
         for (String k : hg.getAllKeys()) {

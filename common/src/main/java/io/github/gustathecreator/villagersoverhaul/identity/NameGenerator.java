@@ -32,6 +32,17 @@ public final class NameGenerator {
         }
     }
 
+    /** Name culture for a biome id path: "arid", "tropical" or "" (the default pool, names.json). Pure. */
+    public static String culture(String biomePath) {
+        if (biomePath.contains("desert") || biomePath.contains("badlands") || biomePath.contains("savanna")) {
+            return "arid";
+        }
+        if (biomePath.contains("jungle") || biomePath.contains("mangrove") || biomePath.contains("swamp") || biomePath.contains("beach")) {
+            return "tropical";
+        }
+        return "";
+    }
+
     private static String toRoman(int n) {
         int[] v = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
         String[] s = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};

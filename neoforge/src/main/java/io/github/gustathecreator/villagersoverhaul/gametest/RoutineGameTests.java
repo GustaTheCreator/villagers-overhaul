@@ -361,6 +361,51 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "age1", timeoutTicks = 200)
+    public static void oldestAdultDiesOfOldAge(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
+        Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 1);
+        Villager c = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 1);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(40, () -> {
+            var village = reg.villageFor(level, a.blockPosition());
+            long day = 100;
+            reg.bornDay(a.getUUID(), day - 50);
+            reg.bornDay(b.getUUID(), day - 10);
+            reg.bornDay(c.getUUID(), day - 10);
+            int old = io.github.gustathecreator.villagersoverhaul.Settings.lifespanDays;
+            io.github.gustathecreator.villagersoverhaul.Settings.lifespanDays = 20;
+            int died = io.github.gustathecreator.villagersoverhaul.village.Ageing.tick(level, reg, village, day);
+            io.github.gustathecreator.villagersoverhaul.Settings.lifespanDays = old;
+            h.assertTrue(died == 1 && a.isDeadOrDying() && !b.isDeadOrDying() && !c.isDeadOrDying(), "only the oldest should die");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "perf1", timeoutTicks = 400)
+    public static void dailyWorkStaysCheapWithManyVillagers(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int i = 0; i < 40; i++) {
+            h.spawnWithNoFreeWill(EntityType.VILLAGER, 1 + i % 8, 2, 1 + i / 8);
+        }
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(40, () -> {
+            var village = reg.villageFor(level, h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2)));
+            long t = System.nanoTime();
+            for (int i = 0; i < 10; i++) {
+                io.github.gustathecreator.villagersoverhaul.village.VillageStats.compute(level, village);
+                io.github.gustathecreator.villagersoverhaul.village.Ageing.tick(level, reg, village, 1);
+                io.github.gustathecreator.villagersoverhaul.village.Starvation.tick(level, reg, village);
+                io.github.gustathecreator.villagersoverhaul.building.Construction.tick(level, reg, village);
+            }
+            long ms = (System.nanoTime() - t) / 1_000_000;
+            io.github.gustathecreator.villagersoverhaul.Constants.LOG.info("PERF 10 daily rounds with 40 villagers: {} ms", ms);
+            h.assertTrue(ms < 1000, "daily work too slow: " + ms + " ms");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

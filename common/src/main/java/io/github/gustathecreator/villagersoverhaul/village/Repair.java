@@ -49,8 +49,10 @@ public final class Repair {
             } else if (!now.isAir() && !now.canBeReplaced()) { // something else stands there now: give up on this spot
                 log.forget(pos);
                 reg.setDirty();
-            } else if (BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(want.getBlock().asItem()).toString(), 1)) {
-                level.setBlockAndUpdate(pos, want);
+            } else if (io.github.gustathecreator.villagersoverhaul.building.Construction.free(want)
+                    || BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(want.getBlock().asItem()).toString(), 1)) { // second halves of beds and doors cost nothing
+                boolean twoPart = want.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF) || want.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART);
+                level.setBlock(pos, want, twoPart ? 18 : 3);
                 log.forget(pos);
                 reg.setDirty();
                 done++;

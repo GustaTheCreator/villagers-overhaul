@@ -34,6 +34,8 @@ final class ModConfig {
             B.comment("Blocks a village places per Minecraft day on its build sites, paid from its stock (0 = off)").defineInRange("buildPerDay", 64, 0, 100000);
     private static final ModConfigSpec.BooleanValue AUTO_BUILD =
             B.comment("A village short of beds, with a Town Hall board and enough stock, starts a hut by itself").define("autoBuild", true);
+    private static final ModConfigSpec.IntValue LIFESPAN_DAYS =
+            B.comment("Minecraft days an adult villager lives before dying of old age, counted from when the mod first saw it (0 = never)").defineInRange("lifespanDays", 0, 0, 1000000);
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -49,6 +51,7 @@ final class ModConfig {
                 Settings.restDays = REST_DAYS.get();
                 Settings.buildPerDay = BUILD_PER_DAY.get();
                 Settings.autoBuild = AUTO_BUILD.get();
+                Settings.lifespanDays = LIFESPAN_DAYS.get();
                 Settings.starveDays = STARVE_DAYS.get();
                 Settings.growthDays = GROWTH_DAYS.get();
                 Settings.repairPerDay = REPAIR_PER_DAY.get();

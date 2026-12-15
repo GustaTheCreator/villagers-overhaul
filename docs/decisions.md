@@ -62,3 +62,6 @@
 2026-12-15 — New buildings are rotated so their front (south in the blueprint) faces the nearest dirt path within 20 blocks, else the village centre — buildings face the road
 2026-12-15 — Board model: log frame around planks — owner's look choice; builders walking to site and ageing are future work, not planned
 2026-12-15 — 44 Dependabot alerts dismissed as tolerable risk (libraries from the Minecraft/NeoForge/Gradle toolchain, not bundled; versions pinned by 1.21.1); secret scanning and push protection enabled
+2026-12-15 — Name pool chosen by the villager's biome (default, arid, tropical) — cultures without a datapack reload; more cultures are one file plus one case
+2026-12-15 — Lifespan is opt-in (`lifespanDays`, default 0), counted from first sight, one death per village per day, never below 2 adults — avoids surprising existing worlds and mass die-offs
+2026-12-15 — Repair also logs enderman pickups (mixin on EndermanTakeBlockGoal); bed heads and door tops cost nothing to rebuild

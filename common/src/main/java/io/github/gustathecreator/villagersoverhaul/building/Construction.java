@@ -102,7 +102,7 @@ public final class Construction {
     }
 
     /** Free pieces: air, fluids, items-less blocks, and the second half of beds and doors. */
-    static boolean free(BlockState s) {
+    public static boolean free(BlockState s) {
         return s.isAir() || s.getBlock().asItem() == net.minecraft.world.item.Items.AIR
                 || (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER)
                 || (s.hasProperty(BlockStateProperties.BED_PART) && s.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD);

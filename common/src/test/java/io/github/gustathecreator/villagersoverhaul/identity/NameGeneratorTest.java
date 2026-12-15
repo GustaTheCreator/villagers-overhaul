@@ -38,4 +38,11 @@ class NameGeneratorTest {
     void emptyPoolRejected() {
         assertThrows(IllegalArgumentException.class, () -> NameGenerator.generate(1, List.of(), Set.of()));
     }
+
+    @Test
+    void cultureFollowsBiome() {
+        assertEquals("arid", NameGenerator.culture("desert"));
+        assertEquals("tropical", NameGenerator.culture("sparse_jungle"));
+        assertEquals("", NameGenerator.culture("plains"));
+    }
 }

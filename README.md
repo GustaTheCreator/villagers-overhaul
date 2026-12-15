@@ -11,6 +11,9 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Catch-up:** days a village spent unloaded add the farmers' output to its stock when it loads again (max 10 days).
 - **Repair:** blocks destroyed by explosions, fire or mob griefing inside a village are logged and rebuilt a few per day, one item each from the village stock.
 - **Rest day:** the last day of each calendar week, villagers skip work and spend the day idling and gathering.
+- **Names:** villagers get names from a pool by biome (`names.json`, `names_arid.json` in desert/badlands/savanna, `names_tropical.json` in jungle/swamp/mangrove/beach); each file is a JSON array of strings, add a culture by adding a file and a case in `NameGenerator.culture`.
+- **Old age:** with `lifespanDays` above 0, a village's oldest adult dies of old age once seen that many days (one per day, never below 2 adults left). Off by default.
+- **Languages:** block names in en, pt-PT, pt-BR, es, fr, de.
 - **Starvation:** a village with a Town Hall board and no food for `starveDays` days in a row loses its longest-lived adult (never the last one).
 - **Location markers:** place a Market, Park, Tavern or Town Square Marker block (shapeless: planks + emerald / sapling / bread / stone) to mark a 13x13 area around it; breaking it removes the area. Villagers gather at marked locations while socialising.
 - **Construction:** `/villagers build <blueprint>` (op) starts a building at your position (`hut`, `farm_plot`; datapacks can add more under `data/<ns>/blueprints/`). With `autoBuild`, a village short of beds that has a board and the stock for a hut starts one itself; on a food shortage it builds `farm_plot`s up to one per 4 villagers. New buildings face the nearest dirt path (or the village centre). Villagers place `buildPerDay` blocks a day, one item each from the village stock, with a cobblestone foundation and oak swapped for the local biome's wood.
@@ -37,6 +40,7 @@ File `villagers_overhaul-common.toml`:
 | `restDays` | `true` | The last day of each calendar week is a rest day: no work, villagers gather instead |
 | `starveDays` | `5` | Days in a row without food before a village with a Town Hall board loses a villager (0 = off) |
 | `buildPerDay` | `64` | Blocks a village places per day on its build sites, paid from its stock (0 = off) |
+| `lifespanDays` | `0` | Days an adult villager lives before dying of old age (0 = never) |
 | `autoBuild` | `true` | A village short of beds with a board and enough stock starts a hut by itself on flat ground 12-36 blocks from its centre |
 | `growthDays` | `5` | Minecraft days between new villagers in a village with a spare bed and enough food (0 = off) |
 | `daysPerWeek` | `7` | Minecraft days in a calendar week |
