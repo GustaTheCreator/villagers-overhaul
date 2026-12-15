@@ -44,7 +44,7 @@ public final class BoardMenu extends AbstractContainerMenu {
     public static final int INVENTORY_SLOT = STAT_SLOT + STATS;
     /** Slot position of the donation slot and of need i (two columns, three rows), relative to the screen. */
     public static final int DONATE_X = 180;
-    public static final int DONATE_Y = 84;
+    public static final int DONATE_Y = 88;
     private static final int OFFSCREEN = -10000;
     private static final int REFRESH_TICKS = 20;
 

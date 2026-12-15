@@ -32,12 +32,6 @@
     "east": {
      "texture": "#planks"
     },
-    "west": {
-     "texture": "#planks"
-    },
-    "up": {
-     "texture": "#planks"
-    },
     "down": {
      "texture": "#planks"
     }
@@ -66,9 +60,6 @@
     },
     "west": {
      "texture": "#log"
-    },
-    "up": {
-     "texture": "#log_top"
     },
     "down": {
      "texture": "#log_top"

@@ -9,11 +9,12 @@ TEX = {"particle": "minecraft:block/oak_planks", "planks": "minecraft:block/oak_
        "pin": "minecraft:block/red_wool"}
 
 
-def box(a, b, tex):
+def box(a, b, tex, skip=()):
+    """skip: faces left out, so neighbouring parts never have coplanar faces fighting each other."""
     side = "#" + tex
     end = "#log_top" if tex == "log" else side
-    return {"from": a, "to": b, "faces": {"north": {"texture": side}, "south": {"texture": side}, "east": {"texture": side},
-            "west": {"texture": side}, "up": {"texture": end}, "down": {"texture": end}}}
+    faces = {"north": side, "south": side, "east": side, "west": side, "up": end, "down": end}
+    return {"from": a, "to": b, "faces": {k: {"texture": v} for k, v in faces.items() if k not in skip}}
 
 
 # post-it notes pinned on the front (x0, y0, w, h, texture) per part; the front faces north, so x grows to the viewer's left
@@ -26,15 +27,17 @@ NOTES = {
 def part(px, py):
     """Elements of one 16x16 part. px 0 is the viewer's left, which is the +x (east) side of a north-facing model."""
     e = []
-    e.append(box([0, 4 if py == 0 else 0, 14], [16, 16 if py == 0 else 14, 15], "planks"))  # panel, raised on legs
+    # east (+x) joins px 1 unless px is 0; west (-x) joins px 1 unless px is 2; up/down join the other row
+    joins = (["east"] if px != 0 else []) + (["west"] if px != 2 else []) + (["up"] if py == 0 else ["down"])
+    e.append(box([0, 4 if py == 0 else 0, 14], [16, 16 if py == 0 else 14, 15], "planks", joins + (["up"] if py == 1 else [])))  # panel, raised on legs
     if px in (0, 2):  # two legs, outer edges, full height of both rows
         x = [13, 16] if px == 0 else [0, 3]
-        e.append(box([x[0], 0, 13], [x[1], 16 if py == 0 else 14, 16], "log"))
+        e.append(box([x[0], 0, 13], [x[1], 16 if py == 0 else 14, 16], "log", ["up"] if py == 0 else ["down", "up"]))
     for (x, y, w, h, tex) in NOTES[(px, py)]:  # note + pin, just proud of the panel front (z 14)
         e.append(box([x, y, 13.6], [x + w, y + h, 14], tex))
         e.append(box([x + w // 2, y + h - 1, 13.3], [x + w // 2 + 1, y + h, 13.6], "pin"))
     if py == 1:  # top bar
-        e.append(box([0, 14, 12.5], [16, 16, 16], "log"))
+        e.append(box([0, 14, 12.5], [16, 16, 16], "log", (["east"] if px != 0 else []) + (["west"] if px != 2 else [])))
     return e
 
 

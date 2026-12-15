@@ -14,7 +14,7 @@ public final class BoardScreen extends AbstractContainerScreen<BoardMenu> {
     private static final int LEFT = 15;
     private static final int TOP = 15;
     private static final int LINE = 12;
-    private static final float SCALE = 0.75f;
+    private static final float SCALE = 0.68f;
 
     public BoardScreen(BoardMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -35,12 +35,12 @@ public final class BoardScreen extends AbstractContainerScreen<BoardMenu> {
         g.pose().pushPose();
         g.pose().scale(SCALE, SCALE, 1);
         for (int i = 0; i < BoardMenu.STATS; i++) {
-            g.drawString(font, font.plainSubstrByWidth(menu.text(BoardMenu.NEEDS + i).getString(), (int) (106 / SCALE)),
+            g.drawString(font, font.plainSubstrByWidth(menu.text(BoardMenu.NEEDS + i).getString(), (int) (110 / SCALE)),
                     (int) (LEFT / SCALE), (int) ((TOP + 13 + i * LINE) / SCALE), INK, false);
         }
         g.pose().popPose();
         g.drawString(font, Component.translatable("villagers_overhaul.board.needs"), 137, 11, 0x404040, false);
-        g.drawString(font, Component.translatable("villagers_overhaul.board.donate"), 137, 89, 0x404040, false);
+        g.drawString(font, Component.translatable("villagers_overhaul.board.donate"), 137, 93, 0x404040, false);
         for (int i = 0; i < BoardMenu.NEEDS; i++) {
             if (!menu.needStack(i).isEmpty()) {
                 g.drawString(font, menu.text(i), BoardMenu.needX(i) + 19, BoardMenu.needY(i) + 4, 0x404040, false);
