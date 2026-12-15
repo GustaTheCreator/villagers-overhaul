@@ -1,1 +1,7 @@
-{ "block.villagers_overhaul.town_hall_board": "Town Hall Board" }
+{
+  "block.villagers_overhaul.town_hall_board": "Town Hall Board",
+  "block.villagers_overhaul.market_marker": "Market Marker",
+  "block.villagers_overhaul.park_marker": "Park Marker",
+  "block.villagers_overhaul.tavern_marker": "Tavern Marker",
+  "block.villagers_overhaul.town_square_marker": "Town Square Marker"
+}

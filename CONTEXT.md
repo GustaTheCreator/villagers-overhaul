@@ -7,7 +7,7 @@ MVP defined (see `PRD.md`): names, own house/bed and a daily schedule with 3 pro
 - Done: step 1 (Gradle scaffold `common` + `neoforge`, `./gradlew build` OK on JDK 21, mod loads on a NeoForge server). Private repo: https://github.com/GustaTheCreator/villagers-overhaul (branch `main`).
 - Done: steps 3-8 in minimal form: names (CustomName), VillageRegistry, BedAssigner (mixin on Villager), WorkTasks (tool + effects), `workTasks` config; 16 GameTests + JUnit pass (beds, job sites, profession change, occupied bed, vanilla AI, persistence, farmer hauling).
 - Done: step 2 (static spike, `docs/villager-ai-hooks.md`): with HOME/JOB_SITE assigned by us, vanilla does not claim others; a blocking mixin is probably unnecessary.
-- Done post-MVP (all on main): calendar (`/villagers date`), village stats + stock + needs (`/villagers village`, `/villagers donate`), marked locations and weighted gatherings (`/villagers location`); 34 GameTests + JUnit pass.
+- Done post-MVP (all on main): calendar (`/villagers date`), village stats + stock + needs (`/villagers village`, `/villagers donate`), marked locations and weighted gatherings (`/villagers location`); 35 GameTests + JUnit pass.
 ## Next steps
 Open design questions are in `docs/open-decisions.md` (Town Hall block, traits/family, reputation, construction, catch-up).
 Plan approved in `docs/mvp-plan.md` (steps, edge cases, risks). Next: post-MVP (calendar, village growth, Fabric). Requires JDK 21 (the system JDK 25 has not been tested).

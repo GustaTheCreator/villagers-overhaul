@@ -25,6 +25,17 @@ final class ModBlocks {
             () -> new TownHallBoardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).ignitedByLava()));
     static final DeferredItem<BlockItem> TOWN_HALL_BOARD_ITEM = ITEMS.registerSimpleBlockItem("town_hall_board", TOWN_HALL_BOARD);
 
+    /** One marker block (and item) per location type: market_marker, park_marker, ... */
+    static final java.util.Map<String, DeferredItem<BlockItem>> MARKER_ITEMS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (String type : io.github.gustathecreator.villagersoverhaul.location.Location.TYPES) {
+            var block = BLOCKS.register(type + "_marker",
+                    () -> new io.github.gustathecreator.villagersoverhaul.location.LocationMarkerBlock(type, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD)));
+            MARKER_ITEMS.put(type, ITEMS.registerSimpleBlockItem(type + "_marker", block));
+        }
+    }
+
     private ModBlocks() {}
 
     static void register(IEventBus bus) {
@@ -33,6 +44,7 @@ final class ModBlocks {
         bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
                 e.accept(TOWN_HALL_BOARD_ITEM);
+                MARKER_ITEMS.values().forEach(e::accept);
             }
         });
     }

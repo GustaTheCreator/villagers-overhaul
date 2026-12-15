@@ -53,3 +53,4 @@
 2026-12-15 — Reputation = donated/8 minus penalty (hit villager 1, kill 10); negative reputation raises prices up to 25% — user chose 'hit/kill lowers reputation'
 2026-12-15 — Repair logs fire (FireBlock.checkBurnOut mixin) and mob griefing (LivingDestroyBlockEvent) as well as explosions; enderman pickup not logged — user chose 'everything'
 2026-12-15 — Death = starvation only: village with a board and zero food for starveDays (5) days loses its longest-lived adult, never below 1; no board = untouched — user chose starvation; opt-in by building a board so vanilla villages are unaffected
+2026-12-15 — Locations are marked by one marker block per type (radius 6, height 3 around the block); breaking removes it; anyone may place; per level — user chose marker blocks

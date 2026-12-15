@@ -12,6 +12,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Repair:** blocks destroyed by explosions, fire or mob griefing inside a village are logged and rebuilt a few per day, one item each from the village stock.
 - **Rest day:** the last day of each calendar week, villagers skip work and spend the day idling and gathering.
 - **Starvation:** a village with a Town Hall board and no food for `starveDays` days in a row loses its longest-lived adult (never the last one).
+- **Location markers:** place a Market, Park, Tavern or Town Square Marker block (shapeless: planks + emerald / sapling / bread / stone) to mark a 13x13 area around it; breaking it removes the area. Villagers gather at marked locations while socialising.
 - **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1.7 real hours at the default 5).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.

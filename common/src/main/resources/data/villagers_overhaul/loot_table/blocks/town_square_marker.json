@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "villagers_overhaul:town_square_marker"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "villagers_overhaul:blocks/town_square_marker"}

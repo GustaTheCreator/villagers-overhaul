@@ -286,6 +286,21 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "marker1", timeoutTicks = 100)
+    public static void markerBlockAddsAndRemovesLocation(GameTestHelper h) {
+        var level = h.getLevel();
+        var reg = VillageRegistry.get(level);
+        var pos = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("villagers_overhaul:market_marker"));
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        block.setPlacedBy(level, pos, block.defaultBlockState(), null, net.minecraft.world.item.ItemStack.EMPTY);
+        var area = io.github.gustathecreator.villagersoverhaul.location.LocationMarkerBlock.areaOf("market", pos);
+        h.assertTrue(reg.locations.contains(area), "location not added");
+        level.removeBlock(pos, false);
+        h.assertTrue(!reg.locations.contains(area), "location not removed");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

@@ -2,7 +2,7 @@
 Stopped here, need the author's call. Provisional defaults in brackets; the code uses them until decided.
 - Food need: villagers wanted food items per villager before "short of food" [4; `VillageNeeds.FOOD_PER_VILLAGER`].
 - Town Hall board decided: wooden task board with post-its (needs) and a chest on its side; own block. Open: look/recipe.
-- Location marking: command only for now; wand or marker block later? Who may mark (ops only now)? Are locations tied to a village or global per level [per level, matched to a village by centre]?
+
 - Destination weights per type [market 3, town_square 3, park 2, tavern 2]; should they live in a datapack?
 - Death: starvation done; no ageing/lifespan.
 - Reputation: only donations raise it; what lowers it (killing a villager, attacking, raids)?
