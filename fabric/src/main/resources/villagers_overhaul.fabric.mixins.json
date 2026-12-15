@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "io.github.gustathecreator.villagersoverhaul.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["FireBlockMixin", "ExplosionMixin", "BreakDoorMixin"],
+  "mixins": ["FireBlockMixin", "ExplosionMixin", "BreakDoorMixin", "WitherBreakMixin", "DragonBreakMixin"],
   "client": [],
   "server": [],
   "injectors": {
