@@ -2,7 +2,8 @@
  "textures": {
   "particle": "minecraft:block/oak_planks",
   "planks": "minecraft:block/oak_planks",
-  "log": "minecraft:block/oak_log"
+  "log": "minecraft:block/oak_log",
+  "log_top": "minecraft:block/oak_log_top"
  },
  "elements": [
   {
@@ -13,8 +14,8 @@
    ],
    "to": [
     16,
-    16,
-    16
+    14,
+    15
    ],
    "faces": {
     "north": {
@@ -39,13 +40,13 @@
   },
   {
    "from": [
-    14,
+    13,
     0,
     13
    ],
    "to": [
     16,
-    16,
+    14,
     16
    ],
    "faces": {
@@ -62,10 +63,10 @@
      "texture": "#log"
     },
     "up": {
-     "texture": "#log"
+     "texture": "#log_top"
     },
     "down": {
-     "texture": "#log"
+     "texture": "#log_top"
     }
    }
   },
@@ -73,10 +74,10 @@
    "from": [
     0,
     14,
-    13
+    12.5
    ],
    "to": [
-    14,
+    16,
     16,
     16
    ],
@@ -94,10 +95,10 @@
      "texture": "#log"
     },
     "up": {
-     "texture": "#log"
+     "texture": "#log_top"
     },
     "down": {
-     "texture": "#log"
+     "texture": "#log_top"
     }
    }
   }
