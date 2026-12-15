@@ -32,7 +32,7 @@ A Minecraft 1.21.1 mod that gives villagers a life, inspired by Skyrim and Red D
 A thin 3x2 wooden panel on two legs. Craft it (8 oak planks around paper), place it facing you in a village (it needs room for six blocks) and right-click any part.
 
 - **Left (parchment):** six village facts: villagers and children, beds (missing or spare), food and days it lasts, reputation and price change, the calendar date (or rest day) and the project under way.
-- **Right:** the items the village needs most (food first, then what a build under way waits for, then hut materials when beds are short) with amounts, and one slot below to donate. Whatever goes in the slot is donated at once. Shift-click an inventory item to donate it too (also `/villagers donate`).
+- **Right:** the items the village needs most (food first, then what a build under way waits for, then hut materials when beds are short) with amounts, and one slot below to donate. Only needed items, and only the needed amount, are accepted (the surplus stays in the slot and returns to you on close); they are donated at once. Shift-click an inventory item to donate it too (also `/villagers donate`).
 - A chest next to any part of the board is the village storage. Needs and growth read that stock.
 
 ### Location markers
