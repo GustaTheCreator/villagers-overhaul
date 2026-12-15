@@ -58,3 +58,7 @@
 2026-12-15 â€” Real-client check done in the Docker/HeadlessMc harness (NeoForge 21.1.268): board and four markers render, world loads with the mod; board still uses the placeholder bookshelf-sided model â€” texture left to community issue
 2026-12-15 — Auto build: a village with a board, a bed shortage, no site under way and the hut materials in stock starts a hut on flat ground 12-36 blocks from its centre (`autoBuild`, default on) — needs-driven growth without a command; one site at a time keeps stock use predictable
 2026-12-15 — Board shows each build site as "Building: <name> <pct>%" plus "needs <item>" when stock lacks the next block — players see why a build stalls without a new screen
+2026-12-15 — Auto build also starts a farm_plot when food is short and finished plots < ceil(population / 4); beds come first — plots follow the villager count, so a village does not rebuild one daily
+2026-12-15 — New buildings are rotated so their front (south in the blueprint) faces the nearest dirt path within 20 blocks, else the village centre — buildings face the road
+2026-12-15 — Board model: log frame around planks — owner's look choice; builders walking to site and ageing are future work, not planned
+2026-12-15 — 44 Dependabot alerts dismissed as tolerable risk (libraries from the Minecraft/NeoForge/Gradle toolchain, not bundled; versions pinned by 1.21.1); secret scanning and push protection enabled

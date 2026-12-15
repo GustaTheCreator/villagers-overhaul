@@ -328,9 +328,11 @@ public class RoutineGameTests {
             io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay = old;
             var bp = io.github.gustathecreator.villagersoverhaul.building.Blueprints.get("hut");
             h.assertTrue(site.progress == bp.steps().size() && reg.buildSitesOf(village).isEmpty(), "site not finished: " + site.progress + "/" + bp.steps().size());
-            boolean bed = level.getBlockState(site.origin.offset(2, 1, 3)).is(net.minecraft.tags.BlockTags.BEDS);
+            int[] bedAt = io.github.gustathecreator.villagersoverhaul.building.SiteFinder.rotate(2, 3, bp.width(), bp.depth(), site.rotation);
+            int[] doorAt = io.github.gustathecreator.villagersoverhaul.building.SiteFinder.rotate(2, 4, bp.width(), bp.depth(), site.rotation);
+            boolean bed = level.getBlockState(site.origin.offset(bedAt[0], 1, bedAt[1])).is(net.minecraft.tags.BlockTags.BEDS);
             h.assertTrue(bed, "no bed built");
-            h.assertTrue(level.getBlockState(site.origin.offset(2, 1, 4)).is(net.minecraft.tags.BlockTags.DOORS), "no door built");
+            h.assertTrue(level.getBlockState(site.origin.offset(doorAt[0], 1, doorAt[1])).is(net.minecraft.tags.BlockTags.DOORS), "no door built");
             h.succeed();
         });
     }

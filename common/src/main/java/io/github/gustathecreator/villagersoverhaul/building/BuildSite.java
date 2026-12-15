@@ -9,6 +9,8 @@ public final class BuildSite {
     public final BlockPos origin;
     public final String style;
     public int progress;
+    /** Clockwise quarter turns; the blueprint front (south) is turned toward the road. */
+    public int rotation;
 
     public BuildSite(String blueprint, BlockPos origin, String style, int progress) {
         this.blueprint = blueprint;
@@ -23,10 +25,13 @@ public final class BuildSite {
         c.putLong("origin", origin.asLong());
         c.putString("style", style);
         c.putInt("progress", progress);
+        c.putInt("rotation", rotation);
         return c;
     }
 
     public static BuildSite load(CompoundTag c) {
-        return new BuildSite(c.getString("blueprint"), BlockPos.of(c.getLong("origin")), c.getString("style"), c.getInt("progress"));
+        BuildSite s = new BuildSite(c.getString("blueprint"), BlockPos.of(c.getLong("origin")), c.getString("style"), c.getInt("progress"));
+        s.rotation = c.getInt("rotation");
+        return s;
     }
 }

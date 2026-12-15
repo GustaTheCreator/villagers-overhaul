@@ -41,4 +41,27 @@ class BuildingTest {
         org.junit.jupiter.api.Assertions.assertTrue(SiteFinder.overlaps(0, 0, 5, 5, 5, 0, 5, 5));
         org.junit.jupiter.api.Assertions.assertFalse(SiteFinder.overlaps(0, 0, 5, 5, 6, 0, 5, 5));
     }
+
+    @Test
+    void rotationTurnsFrontTowardRoad() {
+        assertEquals(0, SiteFinder.quarterTurns(0, 5)); // road south: front stays south
+        assertEquals(2, SiteFinder.quarterTurns(1, -5));
+        assertEquals(1, SiteFinder.quarterTurns(-5, 1)); // road west
+        assertEquals(3, SiteFinder.quarterTurns(5, 1));
+        // door at the south middle of 5x5 (2,4): after one clockwise turn it is on the west edge (0,2)
+        assertEquals(java.util.List.of(0, 2), java.util.stream.IntStream.of(SiteFinder.rotate(2, 4, 5, 5, 1)).boxed().toList());
+        assertEquals(java.util.List.of(4, 2), java.util.stream.IntStream.of(SiteFinder.rotate(2, 4, 5, 5, 3)).boxed().toList());
+        assertEquals(java.util.List.of(2, 0), java.util.stream.IntStream.of(SiteFinder.rotate(2, 4, 5, 5, 2)).boxed().toList());
+    }
+
+    @Test
+    void plotsFollowPopulationAndBedsComeFirst() {
+        assertEquals(1, AutoBuild.plotsWanted(1));
+        assertEquals(1, AutoBuild.plotsWanted(4));
+        assertEquals(2, AutoBuild.plotsWanted(5));
+        assertEquals("hut", AutoBuild.choose(1, true, 8, 0));
+        assertEquals("farm_plot", AutoBuild.choose(0, true, 8, 1));
+        assertEquals(null, AutoBuild.choose(0, true, 8, 2));
+        assertEquals(null, AutoBuild.choose(0, false, 8, 0));
+    }
 }

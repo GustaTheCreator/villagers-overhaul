@@ -42,9 +42,35 @@ public final class Construction {
         BlockPos origin = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), z);
         String style = styleAt(level, bp, x, z);
         BuildSite site = new BuildSite(blueprint, origin, style, 0);
+        BlockPos road = roadTarget(level, reg.villageFor(level, origin), cx, cz);
+        site.rotation = SiteFinder.quarterTurns(road.getX() - cx, road.getZ() - cz);
         reg.buildSitesOf(reg.villageFor(level, origin)).add(site);
         reg.setDirty();
         return site;
+    }
+
+    private static final int ROAD_SCAN = 20;
+
+    /** Nearest dirt path block within ROAD_SCAN of x,z (loaded chunks only); the village centre when there is none. */
+    static BlockPos roadTarget(ServerLevel level, Village village, int x, int z) {
+        BlockPos best = village.center();
+        long bestD = Long.MAX_VALUE;
+        for (int dx = -ROAD_SCAN; dx <= ROAD_SCAN; dx++) {
+            for (int dz = -ROAD_SCAN; dz <= ROAD_SCAN; dz++) {
+                int px = x + dx;
+                int pz = z + dz;
+                long d = (long) dx * dx + (long) dz * dz;
+                if (d >= bestD || !level.hasChunkAt(new BlockPos(px, 0, pz))) {
+                    continue;
+                }
+                BlockPos top = new BlockPos(px, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz) - 1, pz);
+                if (level.getBlockState(top).is(Blocks.DIRT_PATH)) {
+                    best = top;
+                    bestD = d;
+                }
+            }
+        }
+        return best;
     }
 
     /** Biome path (plains, taiga...) at the centre of a footprint; picks the wood. */
@@ -108,16 +134,18 @@ public final class Construction {
             while (budget > 0 && site.progress < bp.steps().size()) {
                 Blueprint.Step step = bp.steps().get(site.progress);
                 String text = BiomeStyle.substitute(site.style, step.state());
-                BlockState state = parsed.get(text);
+                BlockState state = parsed.get(text + site.rotation);
                 if (state == null) {
                     try {
                         state = BlockStateParser.parseForBlock(lookup, text, false).blockState();
                     } catch (CommandSyntaxException e) {
                         state = Blocks.AIR.defaultBlockState();
                     }
-                    parsed.put(text, state);
+                    state = state.rotate(net.minecraft.world.level.block.Rotation.values()[site.rotation & 3]);
+                    parsed.put(text + site.rotation, state);
                 }
-                BlockPos pos = site.origin.offset(step.dx(), step.dy(), step.dz());
+                int[] off = SiteFinder.rotate(step.dx(), step.dz(), bp.width(), bp.depth(), site.rotation);
+                BlockPos pos = site.origin.offset(off[0], step.dy(), off[1]);
                 if (!level.isLoaded(pos)) {
                     break;
                 }
@@ -139,6 +167,7 @@ public final class Construction {
             }
             if (site.progress >= bp.steps().size()) {
                 done.add(site);
+                reg.addBuilt(village, site.blueprint);
             }
             if (budget <= 0) {
                 break;

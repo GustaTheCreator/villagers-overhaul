@@ -43,4 +43,22 @@ public final class SiteFinder {
     public static boolean overlaps(int ax, int az, int aw, int ad, int bx, int bz, int bw, int bd) {
         return ax - 1 < bx + bw && bx - 1 < ax + aw && az - 1 < bz + bd && bz - 1 < az + ad;
     }
+
+    /** Clockwise quarter turns so a blueprint whose front is south (+z) faces direction dx,dz (to the road). */
+    public static int quarterTurns(int dx, int dz) {
+        if (Math.abs(dz) >= Math.abs(dx)) {
+            return dz >= 0 ? 0 : 2;
+        }
+        return dx < 0 ? 1 : 3;
+    }
+
+    /** Offset x,z inside a w by d footprint after q clockwise quarter turns. */
+    public static int[] rotate(int x, int z, int w, int d, int q) {
+        return switch (q & 3) {
+            case 1 -> new int[] {d - 1 - z, x};
+            case 2 -> new int[] {w - 1 - x, d - 1 - z};
+            case 3 -> new int[] {z, w - 1 - x};
+            default -> new int[] {x, z};
+        };
+    }
 }

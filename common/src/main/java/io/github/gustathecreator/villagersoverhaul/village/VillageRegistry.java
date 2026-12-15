@@ -28,6 +28,7 @@ public final class VillageRegistry extends SavedData {
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
     private final java.util.Map<Long, Long> donated = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> penalty = new java.util.HashMap<>();
+    private final java.util.Map<Long, java.util.Map<String, Integer>> built = new java.util.HashMap<>();
     private final java.util.Map<Long, Integer> hungry = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastSeen = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
@@ -134,6 +135,16 @@ public final class VillageRegistry extends SavedData {
         return stocks.computeIfAbsent(village.center().asLong(), k -> new VillageStock());
     }
 
+    /** How many buildings of a blueprint the village has finished. */
+    public int builtCount(Village village, String blueprint) {
+        return built.getOrDefault(village.center().asLong(), java.util.Map.of()).getOrDefault(blueprint, 0);
+    }
+
+    public void addBuilt(Village village, String blueprint) {
+        built.computeIfAbsent(village.center().asLong(), k -> new java.util.HashMap<>()).merge(blueprint, 1, Integer::sum);
+        setDirty();
+    }
+
     /** Buildings under construction in a village. */
     public List<io.github.gustathecreator.villagersoverhaul.building.BuildSite> buildSitesOf(Village village) {
         return buildSites.computeIfAbsent(village.center().asLong(), k -> new ArrayList<>());
@@ -220,6 +231,13 @@ public final class VillageRegistry extends SavedData {
         CompoundTag hg = new CompoundTag();
         hungry.forEach((k, v) -> hg.putInt(Long.toString(k), v));
         tag.put("hungry", hg);
+        CompoundTag bt = new CompoundTag();
+        built.forEach((k, m) -> {
+            CompoundTag one = new CompoundTag();
+            m.forEach(one::putInt);
+            bt.put(Long.toString(k), one);
+        });
+        tag.put("built", bt);
         CompoundTag ls = new CompoundTag();
         lastSeen.forEach((k, v) -> ls.putLong(Long.toString(k), v));
         tag.put("lastSeen", ls);
@@ -265,6 +283,13 @@ public final class VillageRegistry extends SavedData {
                 l.add(io.github.gustathecreator.villagersoverhaul.building.BuildSite.load((CompoundTag) t));
             }
             r.buildSites.put(Long.parseLong(k), l);
+        }
+        CompoundTag bt = tag.getCompound("built");
+        for (String k : bt.getAllKeys()) {
+            java.util.Map<String, Integer> m = new java.util.HashMap<>();
+            CompoundTag one = bt.getCompound(k);
+            one.getAllKeys().forEach(n -> m.put(n, one.getInt(n)));
+            r.built.put(Long.parseLong(k), m);
         }
         CompoundTag hg = tag.getCompound("hungry");
         for (String k : hg.getAllKeys()) {

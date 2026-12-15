@@ -3,6 +3,7 @@ package io.github.gustathecreator.villagersoverhaul.building;
 import io.github.gustathecreator.villagersoverhaul.Settings;
 import io.github.gustathecreator.villagersoverhaul.board.BoardStock;
 import io.github.gustathecreator.villagersoverhaul.village.Village;
+import io.github.gustathecreator.villagersoverhaul.village.VillageNeeds;
 import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
 import io.github.gustathecreator.villagersoverhaul.village.VillageStats;
 import net.minecraft.core.BlockPos;
@@ -15,8 +16,24 @@ import net.minecraft.world.level.levelgen.Heightmap;
  */
 public final class AutoBuild {
     public static final String HOUSE = "hut";
+    public static final String FARM = "farm_plot";
+    /** One farm plot feeds about this many villagers; a village wants ceil(population / this) plots. */
+    public static final int VILLAGERS_PER_PLOT = 4;
 
     private AutoBuild() {}
+
+    /** Plots a village of this population wants. Pure. */
+    public static int plotsWanted(int population) {
+        return (population + VILLAGERS_PER_PLOT - 1) / VILLAGERS_PER_PLOT;
+    }
+
+    /** Which blueprint the village needs next, or null. Beds first, then farm plots while food is short and plots are below the ratio. Pure. */
+    public static String choose(int bedShortage, boolean foodShort, int population, int plotsBuilt) {
+        if (bedShortage > 0) {
+            return HOUSE;
+        }
+        return foodShort && plotsBuilt < plotsWanted(population) ? FARM : null;
+    }
 
     /** Returns the new site, or null when nothing was started. */
     public static BuildSite tick(ServerLevel level, VillageRegistry reg, Village village) {
@@ -29,11 +46,19 @@ public final class AutoBuild {
             return null;
         }
         BlockPos board = reg.boardOf(village);
-        Blueprint bp = Blueprints.get(HOUSE);
-        if (board == null || bp == null || !level.isLoaded(board) || (stats != null ? stats : VillageStats.compute(level, village)).bedShortage() <= 0) {
+        if (board == null || !level.isLoaded(board)) {
             return null;
         }
+        if (stats == null) {
+            stats = VillageStats.compute(level, village);
+        }
         var stock = BoardStock.view(level, reg, village);
+        boolean foodShort = stats.population() * VillageNeeds.FOOD_PER_VILLAGER > VillageNeeds.food(stock);
+        String name = choose(stats.bedShortage(), foodShort, stats.population(), reg.builtCount(village, FARM));
+        Blueprint bp = name == null ? null : Blueprints.get(name);
+        if (bp == null) {
+            return null;
+        }
         BlockPos c = village.center();
         for (int[] at : SiteFinder.candidates(c.getX(), c.getZ())) {
             if (fits(level, reg, village, bp, at[0], at[1])) {
@@ -43,15 +68,15 @@ public final class AutoBuild {
                         return null; // flat spot found but not enough material: wait
                     }
                 }
-                return Construction.start(level, reg, HOUSE, at[0], at[1]);
+                return Construction.start(level, reg, name, at[0], at[1]);
             }
         }
         return null;
     }
 
     private static boolean fits(ServerLevel level, VillageRegistry reg, Village village, Blueprint bp, int x, int z) {
-        int w = bp.width();
-        int d = bp.depth();
+        int w = Math.max(bp.width(), bp.depth()); // rotation may swap the sides
+        int d = w;
         int[][] pts = {{x, z}, {x + w - 1, z}, {x, z + d - 1}, {x + w - 1, z + d - 1}, {x + w / 2, z + d / 2}};
         int[] hs = new int[pts.length];
         for (int i = 0; i < pts.length; i++) {
