@@ -1,9 +1,14 @@
 {
+ "ambientocclusion": false,
  "textures": {
   "particle": "minecraft:block/oak_planks",
   "planks": "minecraft:block/oak_planks",
   "log": "minecraft:block/oak_log",
-  "log_top": "minecraft:block/oak_log_top"
+  "log_top": "minecraft:block/oak_log_top",
+  "note_a": "minecraft:block/white_wool",
+  "note_b": "minecraft:block/yellow_wool",
+  "note_c": "minecraft:block/light_blue_wool",
+  "pin": "minecraft:block/red_wool"
  },
  "elements": [
   {
@@ -67,6 +72,70 @@
     },
     "down": {
      "texture": "#log_top"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    7,
+    13.6
+   ],
+   "to": [
+    7,
+    12,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#note_a"
+    },
+    "south": {
+     "texture": "#note_a"
+    },
+    "east": {
+     "texture": "#note_a"
+    },
+    "west": {
+     "texture": "#note_a"
+    },
+    "up": {
+     "texture": "#note_a"
+    },
+    "down": {
+     "texture": "#note_a"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    11,
+    13.3
+   ],
+   "to": [
+    5,
+    12,
+    13.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pin"
+    },
+    "south": {
+     "texture": "#pin"
+    },
+    "east": {
+     "texture": "#pin"
+    },
+    "west": {
+     "texture": "#pin"
+    },
+    "up": {
+     "texture": "#pin"
+    },
+    "down": {
+     "texture": "#pin"
     }
    }
   }

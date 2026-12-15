@@ -4,7 +4,9 @@ import json
 
 M = "common/src/main/resources/assets/villagers_overhaul/models/"
 TEX = {"particle": "minecraft:block/oak_planks", "planks": "minecraft:block/oak_planks",
-       "log": "minecraft:block/oak_log", "log_top": "minecraft:block/oak_log_top"}
+       "log": "minecraft:block/oak_log", "log_top": "minecraft:block/oak_log_top",
+       "note_a": "minecraft:block/white_wool", "note_b": "minecraft:block/yellow_wool", "note_c": "minecraft:block/light_blue_wool",
+       "pin": "minecraft:block/red_wool"}
 
 
 def box(a, b, tex):
@@ -14,6 +16,13 @@ def box(a, b, tex):
             "west": {"texture": side}, "up": {"texture": end}, "down": {"texture": end}}}
 
 
+# post-it notes pinned on the front (x0, y0, w, h, texture) per part; the front faces north, so x grows to the viewer's left
+NOTES = {
+    (0, 0): [(2, 7, 5, 5, "note_a")], (1, 0): [(3, 8, 4, 6, "note_b"), (9, 6, 5, 5, "note_a")], (2, 0): [(5, 9, 6, 4, "note_c")],
+    (0, 1): [(4, 3, 6, 6, "note_b")], (1, 1): [(1, 5, 5, 4, "note_c"), (9, 2, 5, 6, "note_a")], (2, 1): [(3, 4, 5, 6, "note_a")],
+}
+
+
 def part(px, py):
     """Elements of one 16x16 part. px 0 is the viewer's left, which is the +x (east) side of a north-facing model."""
     e = []
@@ -21,13 +30,16 @@ def part(px, py):
     if px in (0, 2):  # two legs, outer edges, full height of both rows
         x = [13, 16] if px == 0 else [0, 3]
         e.append(box([x[0], 0, 13], [x[1], 16 if py == 0 else 14, 16], "log"))
+    for (x, y, w, h, tex) in NOTES[(px, py)]:  # note + pin, just proud of the panel front (z 14)
+        e.append(box([x, y, 13.6], [x + w, y + h, 14], tex))
+        e.append(box([x + w // 2, y + h - 1, 13.3], [x + w // 2 + 1, y + h, 13.6], "pin"))
     if py == 1:  # top bar
         e.append(box([0, 14, 12.5], [16, 16, 16], "log"))
     return e
 
 
 def write(name, elements, display=None):
-    j = {"textures": TEX, "elements": elements}
+    j = {"ambientocclusion": False, "textures": TEX, "elements": elements}
     if display:
         j["display"] = display
     json.dump(j, open(M + name, "w"), indent=1)
