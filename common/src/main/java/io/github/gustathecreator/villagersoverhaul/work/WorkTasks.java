@@ -83,7 +83,7 @@ public final class WorkTasks {
         }
     }
 
-    static Item toolFor(VillagerProfession prof) {
+    public static Item toolFor(VillagerProfession prof) {
         Craft c = CRAFTS.get(prof);
         return c == null ? null : c.tool();
     }
