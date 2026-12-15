@@ -70,7 +70,7 @@ final class VillagerCommands {
         say(c, "Stock: " + stock.view());
         var needs = VillageNeeds.of(stats, stock);
         say(c, "Needs: " + (needs.isEmpty() ? "none" : needs));
-        return say(c, "Reputation: " + io.github.gustathecreator.villagersoverhaul.village.Pricing.reputation(VillageRegistry.get(level).donated(v)));
+        return say(c, "Reputation: " + io.github.gustathecreator.villagersoverhaul.village.Pricing.reputation(VillageRegistry.get(level).donated(v), VillageRegistry.get(level).penalty(v)));
     }
 
     /** Stand-in for the Town Hall board: hands the held stack to the village stock. */

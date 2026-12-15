@@ -50,3 +50,5 @@
 2026-12-14 — Repair = damage log of explosion-destroyed blocks (cap 2000/village, no block entities) rebuilt lowest-first, repairPerDay 32, 1 item each from stock; player-broken blocks are not logged — cheap, no scanning, never undoes deliberate player edits (user OK'd damage log)
 2026-12-14 — growthDays default 5 (≈1.7 real hours) — user asked for slower growth
 2026-12-14 — Rest day = last day of the calendar week (daysPerWeek), adults get an unregistered rest Schedule (IDLE, MEET 4000-11000, REST), checked every 100 ticks per villager; config restDays — schedule swap needs no per-tick work and no vanilla brain edits
+2026-12-15 — Reputation = donated/8 minus penalty (hit villager 1, kill 10); negative reputation raises prices up to 25% — user chose 'hit/kill lowers reputation'
+2026-12-15 — Repair logs fire (FireBlock.checkBurnOut mixin) and mob griefing (LivingDestroyBlockEvent) as well as explosions; enderman pickup not logged — user chose 'everything'

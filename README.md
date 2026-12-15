@@ -9,7 +9,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Town Hall board:** craft it (8 oak planks around paper), place it in a village and right-click: post-its show the village facts and needs, plus the stock. A chest on its side is the village storage; shift-click an inventory item on the board to donate it. Needs and growth read that stock.
 - **Reputation and prices:** donating (board or `/villagers donate`) raises the village's reputation (1 per 8 items); reputation gives trade discounts up to 25%, and food trades cost more while the village is short of food.
 - **Catch-up:** days a village spent unloaded add the farmers' output to its stock when it loads again (max 10 days).
-- **Repair:** blocks destroyed by explosions inside a village are logged and rebuilt a few per day, one item each from the village stock.
+- **Repair:** blocks destroyed by explosions, fire or mob griefing inside a village are logged and rebuilt a few per day, one item each from the village stock.
 - **Rest day:** the last day of each calendar week, villagers skip work and spend the day idling and gathering.
 - **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1.7 real hours at the default 5).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.

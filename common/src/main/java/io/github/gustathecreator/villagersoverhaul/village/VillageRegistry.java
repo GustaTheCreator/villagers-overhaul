@@ -27,6 +27,7 @@ public final class VillageRegistry extends SavedData {
     public final List<Village> villages = new ArrayList<>();
     public final List<io.github.gustathecreator.villagersoverhaul.location.Location> locations = new ArrayList<>();
     private final java.util.Map<Long, Long> donated = new java.util.HashMap<>();
+    private final java.util.Map<Long, Long> penalty = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastSeen = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> boards = new java.util.HashMap<>();
     private final java.util.Map<Long, Long> lastGrowth = new java.util.HashMap<>();
@@ -67,6 +68,16 @@ public final class VillageRegistry extends SavedData {
     /** Items players have donated to the village so far; reputation derives from it. */
     public long donated(Village village) {
         return donated.getOrDefault(village.center().asLong(), 0L);
+    }
+
+    /** Reputation points lost by harming villagers. */
+    public long penalty(Village village) {
+        return penalty.getOrDefault(village.center().asLong(), 0L);
+    }
+
+    public void addPenalty(Village village, int points) {
+        penalty.merge(village.center().asLong(), (long) points, Long::sum);
+        setDirty();
     }
 
     public void addDonation(Village village, int items) {
@@ -177,6 +188,9 @@ public final class VillageRegistry extends SavedData {
         CompoundTag dn = new CompoundTag();
         donated.forEach((k, v) -> dn.putLong(Long.toString(k), v));
         tag.put("donated", dn);
+        CompoundTag pn = new CompoundTag();
+        penalty.forEach((k, v) -> pn.putLong(Long.toString(k), v));
+        tag.put("penalty", pn);
         CompoundTag ls = new CompoundTag();
         lastSeen.forEach((k, v) -> ls.putLong(Long.toString(k), v));
         tag.put("lastSeen", ls);
@@ -210,6 +224,10 @@ public final class VillageRegistry extends SavedData {
         CompoundTag dm = tag.getCompound("damage");
         for (String k : dm.getAllKeys()) {
             r.damage.put(Long.parseLong(k), DamageLog.load(dm.getList(k, Tag.TAG_COMPOUND), registries.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK)));
+        }
+        CompoundTag pn = tag.getCompound("penalty");
+        for (String k : pn.getAllKeys()) {
+            r.penalty.put(Long.parseLong(k), pn.getLong(k));
         }
         CompoundTag ls = tag.getCompound("lastSeen");
         for (String k : ls.getAllKeys()) {

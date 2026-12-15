@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Repair {
     private Repair() {}
 
-    /** Logs blocks about to be destroyed by an explosion when they lie inside a known village. */
+    /** Logs blocks about to be destroyed (explosion, fire, mob griefing) when they lie inside a known village. */
     public static void record(ServerLevel level, java.util.Collection<BlockPos> blocks) {
         if (Settings.repairPerDay <= 0 || blocks.isEmpty()) {
             return;

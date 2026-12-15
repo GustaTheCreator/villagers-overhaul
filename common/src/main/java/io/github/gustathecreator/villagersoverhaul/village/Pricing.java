@@ -11,13 +11,17 @@ public final class Pricing {
 
     private Pricing() {}
 
-    public static int reputation(long donatedItems) {
-        return (int) (donatedItems / DONATED_PER_REPUTATION);
+    public static final int HIT_PENALTY = 1;
+    public static final int KILL_PENALTY = 10;
+
+    /** Donations raise reputation, harming villagers lowers it; it can go negative. */
+    public static int reputation(long donatedItems, long penalty) {
+        return (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, donatedItems / DONATED_PER_REPUTATION - penalty));
     }
 
-    /** Change to the first cost of an offer: negative is cheaper. Pure. */
+    /** Change to the first cost of an offer: negative is cheaper. Good reputation discounts, bad reputation surcharges. Pure. */
     public static int diff(int baseCost, int reputation, boolean scarceFoodSale) {
-        int percent = Math.min(Math.max(reputation, 0) / 10, MAX_DISCOUNT_PERCENT);
+        int percent = Math.max(-MAX_DISCOUNT_PERCENT, Math.min(reputation / 10, MAX_DISCOUNT_PERCENT)); // negative = surcharge
         int discount = baseCost * percent / 100;
         int surcharge = scarceFoodSale ? Math.max(1, baseCost / 4) : 0;
         return surcharge - discount;
@@ -33,7 +37,7 @@ public final class Pricing {
         if (village == null) {
             return;
         }
-        int rep = reputation(reg.donated(village));
+        int rep = reputation(reg.donated(village), reg.penalty(village));
         var stock = io.github.gustathecreator.villagersoverhaul.board.BoardStock.view(level, reg, village);
         boolean short_ = VillageNeeds.of(VillageStats.compute(level, village), stock).stream().anyMatch(n -> n.what().equals("food"));
         for (MerchantOffer offer : v.getOffers()) {
