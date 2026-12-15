@@ -79,3 +79,5 @@
 2026-12-15 — Blueprint variants per biome: _arid, _badlands, _snowy, _jungle, _swamp, _cherry (plain as fallback); cherry_grove is cherry, not snowy — "grove" matches only the exact grove biome (mangrove contains "grove")
 2026-12-15 — common tests may use gson (testImplementation, same version Minecraft bundles) to validate shipped blueprint JSON — avoids hand-parsing
 2026-12-15 — Board and the four markers keep their current vanilla-texture models; no original textures — user decision
+2026-12-15 — Issue #4 title drops baker/forester/beekeeper/gardener — they are not vanilla professions, villagers never have them
+2026-12-15 — Docker real-client harness stays local, not in CI — slow, heavy download, needs a login
