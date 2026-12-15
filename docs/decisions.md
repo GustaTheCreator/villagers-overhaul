@@ -74,3 +74,4 @@
 2026-12-15 — Builds are done by the villager closest to the site (walks there in working hours, one block per ~8 ticks, falls back to instant placement after 60 s); jobs are in-memory, one per village per day — visible construction without a new brain activity
 2026-12-15 — Board donation slot accepts only needed items and only the needed amount (surplus stays in the slot, returned on close); eat sound plays on 1 of 8 bites at volume 0.25 — donating 64 bread for a need of 8 and the board item itself was possible; the constant eat sound was annoying
 2026-12-15 — GameTests start from an empty registry (VillageRegistry.reset via Fresh.registry) — all test structures lie inside one 80-block village radius, so tests contaminated each other and were flaky
+2026-12-15 — Prism tests are driven through the ai-mine bridge (jar in the instance mods/) — never the user's mouse or keyboard
