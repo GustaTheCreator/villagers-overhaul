@@ -2,12 +2,16 @@
 
 A Minecraft 1.21.1 mod that gives villagers a life, inspired by Skyrim and Red Dead Redemption 2. Villagers have names, their own bed, daily routines, a calendar and a village that repairs, feeds and grows itself.
 
-| Loader | Status |
-|---|---|
-| NeoForge 21.1 | Main target. Covered by JUnit tests and GameTests. |
-| Fabric | Builds and boots; gameplay not yet verified (see [Fabric](#fabric)). |
-
 > **Early development.** The features below work and are tested, but the mod has had little play-testing. Expect rough edges; issues and ideas are welcome.
+
+## Compatibility
+
+| Loader | Minecraft | Status |
+|---|---|---|
+| NeoForge 21.1 | 1.21.1 | Tested: JUnit tests and GameTests. |
+| Fabric (Fabric API 0.116.19) | 1.21.1 | Build only. Gameplay not yet verified (see [Fabric](#fabric)). |
+| Any other loader | any | Untested. |
+| Any other Minecraft version | any | Untested. The build targets 1.21.1 only. |
 
 ## Features
 
@@ -29,7 +33,7 @@ A Minecraft 1.21.1 mod that gives villagers a life, inspired by Skyrim and Red D
 - **Reputation and prices:** donating raises reputation (1 per 8 items). Reputation gives trade discounts up to 25%; food trades cost more while the village is short of food.
 
 ### Town Hall board
-A thin 3x2 wooden panel on two legs. Craft it (8 oak planks around paper), place it facing you in a village (it needs room for six blocks) and right-click any part.
+A thin 3x2 wooden panel on two legs. Craft it (8 oak planks around paper), place it facing you in a village (it needs room for six blocks) and right-click any part. Screen layout and what it accepts: [docs/town-hall-board.md](docs/town-hall-board.md).
 
 - **Left (parchment):** six village facts: villagers and children, beds (missing or spare), food and days it lasts, reputation and price change, the calendar date (or rest day) and the project under way.
 - **Right:** the items the village needs most (food first, then what a build under way waits for, then hut materials when beds are short) with amounts, and one slot below to donate. Only needed items, and only the needed amount, are accepted (the surplus stays in the slot and returns to you on close); they are donated at once. Shift-click an inventory item to donate it too (also `/villagers donate`).
@@ -47,7 +51,9 @@ Without blocks: `/villagers location add <market|park|tavern|town_square> <from>
   - Buildings face the nearest dirt path (or the village centre).
   - Biome variants: `hut_arid` (sandstone, in desert, badlands, savanna) and `hut_snowy` (spruce, in snowy biomes). A datapack can add `<name>_arid` or `<name>_snowy` for any blueprint.
   - With `autoBuild`, a village short of beds that has a board and the stock starts a hut by itself; on a food shortage it builds farm plots, up to one per 4 villagers.
-  - Datapacks add blueprints under `data/<namespace>/blueprints/`.
+  - Datapacks add blueprints under `data/<namespace>/blueprints/`. Format, variants and oak swap: [docs/blueprints.md](docs/blueprints.md).
+  - Where a site goes (ground, slope, levelling, obstacles): [docs/building-sites.md](docs/building-sites.md).
+  - Build order, limits, obsolete huts and demolition: [docs/projects.md](docs/projects.md). Renovation of vanilla houses: [docs/renovation.md](docs/renovation.md).
 
 ## Configuration
 
@@ -105,6 +111,8 @@ Requires **JDK 21** in `JAVA_HOME` (JDK 25 does not work with the wrapper's Grad
 Layout: `common/` (logic, mixins and data; vanilla code only), `neoforge/` and `fabric/` (registration, events, config). Content (blueprints, names, recipes) is JSON/datapack.
 
 Docs: [ARCHITECTURE.md](ARCHITECTURE.md), [PRD.md](PRD.md), [docs/decisions.md](docs/decisions.md), [docs/open-decisions.md](docs/open-decisions.md), [docs/villager-ai-hooks.md](docs/villager-ai-hooks.md) (how vanilla villager AI is hooked).
+
+Reference: [docs/blueprints.md](docs/blueprints.md) (datapack building format), [docs/building-sites.md](docs/building-sites.md) (site search), [docs/projects.md](docs/projects.md) (project order and limits), [docs/renovation.md](docs/renovation.md) (house renovation), [docs/town-hall-board.md](docs/town-hall-board.md) (board screen).
 
 ## Fabric
 
