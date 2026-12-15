@@ -78,3 +78,4 @@
 2026-12-15 — Five project skills in .agents/skills (gametest, client-test, content, board-assets, loader-parity), junction .claude/skills ignored — recurring project-specific procedures, single-purpose; generic process stays in the personal mod-testing skill
 2026-12-15 — Blueprint variants per biome: _arid, _badlands, _snowy, _jungle, _swamp, _cherry (plain as fallback); cherry_grove is cherry, not snowy — "grove" matches only the exact grove biome (mangrove contains "grove")
 2026-12-15 — common tests may use gson (testImplementation, same version Minecraft bundles) to validate shipped blueprint JSON — avoids hand-parsing
+2026-12-15 — Board and the four markers keep their current vanilla-texture models; no original textures — user decision
