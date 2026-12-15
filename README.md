@@ -29,11 +29,11 @@ A Minecraft 1.21.1 mod that gives villagers a life, inspired by Skyrim and Red D
 - **Reputation and prices:** donating raises reputation (1 per 8 items). Reputation gives trade discounts up to 25%; food trades cost more while the village is short of food.
 
 ### Town Hall board
-A thin 3x2 wooden panel. Craft it (8 oak planks around paper), place it facing you in a village (it needs room for six blocks) and right-click any part.
+A thin 3x2 wooden panel on two legs. Craft it (8 oak planks around paper), place it facing you in a village (it needs room for six blocks) and right-click any part.
 
-- Post-its show the village facts, its needs and the stock. Builds under way show their progress and the item they wait for.
+- **Left (parchment):** six village facts: villagers and children, beds (missing or spare), food and days it lasts, reputation and price change, the calendar date (or rest day) and the project under way.
+- **Right:** the items the village needs most (food first, then what a build under way waits for, then hut materials when beds are short) with amounts, and one slot below to donate. Whatever goes in the slot is donated at once. Shift-click an inventory item to donate it too (also `/villagers donate`).
 - A chest next to any part of the board is the village storage. Needs and growth read that stock.
-- Shift-click an inventory item on the board to donate it (also `/villagers donate`).
 
 ### Location markers
 Place a Market, Park, Tavern or Town Square Marker block (shapeless recipes: planks + emerald, sapling, bread or stone) to mark a 13x13 area; breaking the block removes it. While the village socialises, villagers go to one of the marked locations (weighted choice, different each day) instead of the bell.
