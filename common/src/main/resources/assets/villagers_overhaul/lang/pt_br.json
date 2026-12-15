@@ -14,5 +14,16 @@
   "villagers_overhaul.board.rest_day": "Dia de descanso: %s",
   "villagers_overhaul.board.today": "Hoje: %s",
   "villagers_overhaul.board.no_project": "Nenhuma obra em andamento",
-  "villagers_overhaul.board.project": "Construindo: %s"
+  "villagers_overhaul.board.project": "Construindo: %s",
+  "villagers_overhaul.board.queue": "Fila %s: %s",
+  "villagers_overhaul.board.more": "+%s mais",
+  "villagers_overhaul.board.no_villagers": "Ainda sem aldeões",
+  "villagers_overhaul.board.professions": "Profissões: %s",
+  "villagers_overhaul.board.comfort": "Camas para %s dos aldeões",
+  "villagers_overhaul.board.routes": "Caminhos perto do painel: %s",
+  "villagers_overhaul.board.routes_none": "Sem caminhos perto do painel",
+  "villagers_overhaul.board.surplus": "Sobra: %s itens em %s tipos",
+  "villagers_overhaul.board.surplus_none": "Sem sobra",
+  "villagers_overhaul.board.wealth": "Riqueza: %s itens armazenados",
+  "villagers_overhaul.board.security": "Segurança: %s (%s golems, %s sem reparo)"
 }

@@ -14,5 +14,16 @@
   "villagers_overhaul.board.rest_day": "Rest day: %s",
   "villagers_overhaul.board.today": "Today: %s",
   "villagers_overhaul.board.no_project": "No project under way",
-  "villagers_overhaul.board.project": "Building: %s"
+  "villagers_overhaul.board.project": "Building: %s",
+  "villagers_overhaul.board.queue": "Queue %s: %s",
+  "villagers_overhaul.board.more": "+%s more",
+  "villagers_overhaul.board.no_villagers": "No villagers yet",
+  "villagers_overhaul.board.professions": "Professions: %s",
+  "villagers_overhaul.board.comfort": "Beds for %s of villagers",
+  "villagers_overhaul.board.routes": "Paths near the board: %s",
+  "villagers_overhaul.board.routes_none": "No paths near the board",
+  "villagers_overhaul.board.surplus": "Surplus: %s items in %s kinds",
+  "villagers_overhaul.board.surplus_none": "No surplus",
+  "villagers_overhaul.board.wealth": "Wealth: %s items in stock",
+  "villagers_overhaul.board.security": "Security: %s (%s golems, %s unrepaired)"
 }
