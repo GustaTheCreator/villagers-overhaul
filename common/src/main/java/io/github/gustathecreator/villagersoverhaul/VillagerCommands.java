@@ -34,6 +34,7 @@ public final class VillagerCommands {
                 .then(Commands.literal("donate").executes(VillagerCommands::donate))
                 .then(Commands.literal("build").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("status").executes(VillagerCommands::buildStatus))
+                        .then(Commands.literal("cancel").executes(VillagerCommands::buildCancel))
                         .then(Commands.argument("blueprint", StringArgumentType.word()).suggests(BLUEPRINTS).executes(VillagerCommands::build)))
                 .then(Commands.literal("location")
                         .then(Commands.literal("list").executes(VillagerCommands::listLocations))
@@ -114,6 +115,22 @@ public final class VillagerCommands {
             return fail(c, "Unknown blueprint; use one of " + io.github.gustathecreator.villagersoverhaul.building.Blueprints.names());
         }
         return say(c, "Site started at " + site.origin.toShortString() + " (" + site.style + " style). Stock the village with materials; villagers build " + io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay + " blocks a day.");
+    }
+
+    /** Drops every build site of the village here; builders on those sites stop on their next tick. */
+    private static int buildCancel(CommandContext<CommandSourceStack> c) {
+        Village v = here(c);
+        if (v == null) {
+            return fail(c, "No village here");
+        }
+        var sites = VillageRegistry.get(c.getSource().getLevel()).buildSitesOf(v);
+        int n = sites.size();
+        if (n == 0) {
+            return fail(c, "No build sites");
+        }
+        sites.clear();
+        VillageRegistry.get(c.getSource().getLevel()).setDirty();
+        return say(c, "Cancelled " + n + " build site(s) of " + v.name());
     }
 
     private static int buildStatus(CommandContext<CommandSourceStack> c) {

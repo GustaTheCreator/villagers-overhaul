@@ -82,6 +82,7 @@ NeoForge: `villagers_overhaul-common.toml`. Fabric: `config/villagers_overhaul.p
 | `/villagers location add <type> <from> <to>` | op | Mark a gathering area |
 | `/villagers build <blueprint>` | op | Start a building at your position |
 | `/villagers build status` | op | Progress of the village's build sites |
+| `/villagers build cancel` | op | Drops every build site of the village you stand in |
 
 ## Development
 
