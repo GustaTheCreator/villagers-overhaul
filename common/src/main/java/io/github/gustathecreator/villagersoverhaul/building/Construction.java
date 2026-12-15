@@ -5,8 +5,6 @@ import io.github.gustathecreator.villagersoverhaul.Settings;
 import io.github.gustathecreator.villagersoverhaul.board.BoardStock;
 import io.github.gustathecreator.villagersoverhaul.village.Village;
 import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -108,22 +106,17 @@ public final class Construction {
                 || (s.hasProperty(BlockStateProperties.BED_PART) && s.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD);
     }
 
-    /** Returns how many blocks were placed. */
+    /** What one step of a site did. */
+    public enum Step { PLACED, SKIPPED, BLOCKED }
+
+    /** Instant build, used by catch-up and tests: places up to {@code buildPerDay} blocks. Returns how many were placed. */
     public static int tick(ServerLevel level, VillageRegistry reg, Village village) {
         var sites = reg.buildSitesOf(village);
         int budget = Settings.buildPerDay;
-        if (sites.isEmpty() || budget <= 0) {
-            return 0;
-        }
-        int r = VillageRegistry.VILLAGE_RADIUS;
-        boolean builder = !level.getEntitiesOfClass(Villager.class, new AABB(village.center()).inflate(r, level.getHeight(), r),
-                v -> !v.isBaby() && !v.isRemoved() && reg.villageAt(v.blockPosition(), r) == village).isEmpty();
-        if (!builder) {
+        if (sites.isEmpty() || budget <= 0 || !hasBuilder(level, reg, village)) {
             return 0;
         }
         int placed = 0;
-        var lookup = level.registryAccess().lookupOrThrow(Registries.BLOCK);
-        Map<String, BlockState> parsed = new HashMap<>();
         var done = new java.util.ArrayList<BuildSite>();
         for (BuildSite site : sites) {
             Blueprint bp = Blueprints.get(site.blueprint);
@@ -132,39 +125,14 @@ public final class Construction {
                 continue;
             }
             while (budget > 0 && site.progress < bp.steps().size()) {
-                Blueprint.Step step = bp.steps().get(site.progress);
-                String text = BiomeStyle.substitute(site.style, step.state());
-                BlockState state = parsed.get(text + site.rotation);
-                if (state == null) {
-                    try {
-                        state = BlockStateParser.parseForBlock(lookup, text, false).blockState();
-                    } catch (CommandSyntaxException e) {
-                        state = Blocks.AIR.defaultBlockState();
-                    }
-                    state = state.rotate(net.minecraft.world.level.block.Rotation.values()[site.rotation & 3]);
-                    parsed.put(text + site.rotation, state);
-                }
-                int[] off = SiteFinder.rotate(step.dx(), step.dz(), bp.width(), bp.depth(), site.rotation);
-                BlockPos pos = site.origin.offset(off[0], step.dy(), off[1]);
-                if (!level.isLoaded(pos)) {
+                Step r = place(level, reg, village, site, bp, placed);
+                if (r == Step.BLOCKED) {
                     break;
                 }
-                if (level.getBlockState(pos) == state) {
-                    site.progress++;
-                    continue;
+                if (r == Step.PLACED) {
+                    budget--;
+                    placed++;
                 }
-                if (!free(state) && !BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()).toString(), 1)) {
-                    break; // out of material: wait for the stock to be refilled
-                }
-                if (step.dy() == 0 && !state.isAir()) {
-                    foundation(level, reg, village, pos.below());
-                }
-                boolean twoPart = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
-                level.setBlock(pos, state, twoPart ? 18 : 3); // two-part blocks must not be shape-updated before their other half exists
-                io.github.gustathecreator.villagersoverhaul.village.Repair.effect(level, pos, state, placed);
-                site.progress++;
-                budget--;
-                placed++;
             }
             if (site.progress >= bp.steps().size()) {
                 done.add(site);
@@ -179,6 +147,70 @@ public final class Construction {
             reg.setDirty();
         }
         return placed;
+    }
+
+    /** True when the village has at least one adult villager. */
+    public static boolean hasBuilder(ServerLevel level, VillageRegistry reg, Village village) {
+        int r = VillageRegistry.VILLAGE_RADIUS;
+        return !level.getEntitiesOfClass(Villager.class, new AABB(village.center()).inflate(r, level.getHeight(), r),
+                v -> !v.isBaby() && !v.isRemoved() && reg.villageAt(v.blockPosition(), r) == village).isEmpty();
+    }
+
+    /** The world position of the site's next block, or null when the site is finished or its blueprint is gone. */
+    public static BlockPos nextPos(BuildSite site) {
+        Blueprint bp = Blueprints.get(site.blueprint);
+        if (bp == null || site.progress >= bp.steps().size()) {
+            return null;
+        }
+        Blueprint.Step step = bp.steps().get(site.progress);
+        int[] off = SiteFinder.rotate(step.dx(), step.dz(), bp.width(), bp.depth(), site.rotation);
+        return site.origin.offset(off[0], step.dy(), off[1]);
+    }
+
+    /** Marks a finished site as built. Returns true when the site was complete. */
+    public static boolean finish(VillageRegistry reg, Village village, BuildSite site) {
+        Blueprint bp = Blueprints.get(site.blueprint);
+        if (bp != null && site.progress < bp.steps().size()) {
+            return false;
+        }
+        reg.buildSitesOf(village).remove(site);
+        if (bp != null) {
+            reg.addBuilt(village, site.blueprint);
+        }
+        reg.setDirty();
+        return true;
+    }
+
+    /** Does the next step of a site: places a block (PLACED), moves past one that is already right (SKIPPED), or waits for material or a loaded chunk (BLOCKED). */
+    public static Step place(ServerLevel level, VillageRegistry reg, Village village, BuildSite site, Blueprint bp, int effectIndex) {
+        Blueprint.Step step = bp.steps().get(site.progress);
+        String text = BiomeStyle.substitute(site.style, step.state());
+        BlockState state;
+        try {
+            state = BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), text, false).blockState();
+        } catch (CommandSyntaxException e) {
+            state = Blocks.AIR.defaultBlockState();
+        }
+        state = state.rotate(net.minecraft.world.level.block.Rotation.values()[site.rotation & 3]);
+        BlockPos pos = nextPos(site);
+        if (!level.isLoaded(pos)) {
+            return Step.BLOCKED;
+        }
+        if (level.getBlockState(pos) == state) {
+            site.progress++;
+            return Step.SKIPPED;
+        }
+        if (!free(state) && !BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()).toString(), 1)) {
+            return Step.BLOCKED; // out of material: wait for the stock to be refilled
+        }
+        if (step.dy() == 0 && !state.isAir()) {
+            foundation(level, reg, village, pos.below());
+        }
+        boolean twoPart = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
+        level.setBlock(pos, state, twoPart ? 18 : 3); // two-part blocks must not be shape-updated before their other half exists
+        io.github.gustathecreator.villagersoverhaul.village.Repair.effect(level, pos, state, effectIndex);
+        site.progress++;
+        return Step.PLACED;
     }
 
     /** Fills air or fluid under a floor block with cobblestone, a few blocks down, while the stock lasts. */

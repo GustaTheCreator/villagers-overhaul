@@ -339,6 +339,46 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "build3", timeoutTicks = 400)
+    public static void villagerWalksAndBuildsBlockByBlock(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(20, () -> {
+            var village = reg.villageFor(level, v.blockPosition());
+            var stock = reg.stockOf(village);
+            int old = io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay;
+            io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay = 1000;
+            io.github.gustathecreator.villagersoverhaul.Settings.walkingBuilders = true;
+            long oldTime = level.getDayTime();
+            level.setDayTime(3000); // working hours
+            var at = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+            var site = io.github.gustathecreator.villagersoverhaul.building.Construction.start(level, reg, "hut", at.getX(), at.getZ());
+            h.assertTrue(site != null, "hut blueprint not loaded");
+            for (String id : new String[] {"oak_planks", "acacia_planks", "spruce_planks", "cobblestone", "birch_planks", "jungle_planks", "mangrove_planks"}) {
+                stock.add("minecraft:" + id, 200);
+            }
+            for (String id : new String[] {"oak_log", "glass_pane", "oak_door", "red_bed", "acacia_log", "acacia_door", "spruce_log", "spruce_door", "jungle_log", "jungle_door", "birch_log", "birch_door", "mangrove_log", "mangrove_door"}) {
+                stock.add("minecraft:" + id, 20);
+            }
+            io.github.gustathecreator.villagersoverhaul.building.Builders.daily(level, reg, village);
+            h.assertTrue(site.progress == 0, "built at once instead of by a villager");
+            var next = io.github.gustathecreator.villagersoverhaul.building.Construction.nextPos(site);
+            v.teleportTo(next.getX() + 2, next.getY(), next.getZ() + 2); // the test world has no walkable surface: skip the walk
+            h.runAfterDelay(150, () -> {
+                int mid = site.progress;
+                io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay = old;
+                level.setDayTime(oldTime);
+                h.assertTrue(mid > 0, "the villager placed nothing");
+                for (var e : new java.util.ArrayList<>(stock.view().entrySet())) { // the village is shared with other tests
+                    stock.take(e.getKey(), e.getValue());
+                }
+                reg.buildSitesOf(village).clear();
+                h.succeed();
+            });
+        });
+    }
+
     @GameTest(template = "empty", batch = "build1", timeoutTicks = 200)
     public static void villageBuildsHutFromStock(GameTestHelper h) {
         var level = h.getLevel();

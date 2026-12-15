@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class VillagerMixin {
     @Inject(method = "customServerAiStep", at = @At("TAIL"))
     private void villagersoverhaul$tick(CallbackInfo ci) {
+        io.github.gustathecreator.villagersoverhaul.building.Builders.update((Villager) (Object) this);
         BedAssigner.update((Villager) (Object) this);
         SiteAssigner.update((Villager) (Object) this);
         WorkTasks.update((Villager) (Object) this);

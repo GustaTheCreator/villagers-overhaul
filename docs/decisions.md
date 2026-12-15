@@ -71,3 +71,4 @@
 2026-12-15 — Town Hall board is a thin 3x2 panel of six parts (facing + part_x/part_y), chest next to any part is the storage; repairs and construction show green particles and place sounds; "Homeless" line dropped from the board (the bed need already says it) — user feedback after real-client test
 2026-12-15 — Town Hall board gets its own screen (left stats panel in wood/parchment, right needs list in vanilla style, one donation slot); six stats chosen by us; plan in docs/board-screen-plan.md — user mockup
 2026-12-15 — Board screen syncs texts as named paper stacks in off-screen slots, needs as display item slots, one donation slot — vanilla menu sync, no custom packets or per-loader network code
+2026-12-15 — Builds are done by the villager closest to the site (walks there in working hours, one block per ~8 ticks, falls back to instant placement after 60 s); jobs are in-memory, one per village per day — visible construction without a new brain activity

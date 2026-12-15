@@ -43,7 +43,7 @@ Without blocks: `/villagers location add <market|park|tavern|town_square> <from>
 ### Repair and construction
 - **Repair:** blocks destroyed by explosions, fire, endermen or door-breaking mobs inside a village are logged and rebuilt, a few per day, one item each from the village stock (bed heads and door tops are free). Each rebuilt block shows green sparkles and its place sound.
 - **Construction:** `/villagers build <blueprint>` (op) starts a building at your position. Built-in blueprints: `hut` and `farm_plot`.
-  - Villagers place `buildPerDay` blocks a day, one item each from the stock, on a cobblestone foundation, with oak swapped for the local biome's wood.
+  - Each day the villager closest to the site walks there during working hours and places up to `buildPerDay` blocks one by one (with `walkingBuilders` off, or if it cannot get there in time, the blocks appear at once). One item each from the stock, on a cobblestone foundation, with oak swapped for the local biome's wood.
   - Buildings face the nearest dirt path (or the village centre).
   - Biome variants: `hut_arid` (sandstone, in desert, badlands, savanna) and `hut_snowy` (spruce, in snowy biomes). A datapack can add `<name>_arid` or `<name>_snowy` for any blueprint.
   - With `autoBuild`, a village short of beds that has a board and the stock starts a hut by itself; on a food shortage it builds farm plots, up to one per 4 villagers.
@@ -63,6 +63,7 @@ NeoForge: `villagers_overhaul-common.toml`. Fabric: `config/villagers_overhaul.p
 | `restDays` | `true` | Last day of each week is a rest day |
 | `starveDays` | `5` | Days without food before a village loses a villager (0 = off) |
 | `buildPerDay` | `64` | Blocks placed per day on build sites (0 = off) |
+| `walkingBuilders` | `true` | A villager walks to the site and builds block by block instead of blocks appearing at once |
 | `autoBuild` | `true` | Villages start huts and farm plots by themselves, on flat ground 12-36 blocks from the centre |
 | `lifespanDays` | `0` | Days an adult lives before dying of old age (0 = never) |
 | `growthDays` | `5` | Days between new villagers (0 = off) |

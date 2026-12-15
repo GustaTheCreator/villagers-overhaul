@@ -32,6 +32,7 @@ final class FabricConfig {
         Settings.restDays = bool(p, "restDays", Settings.restDays);
         Settings.starveDays = num(p, "starveDays", Settings.starveDays);
         Settings.buildPerDay = num(p, "buildPerDay", Settings.buildPerDay);
+        Settings.walkingBuilders = bool(p, "walkingBuilders", Settings.walkingBuilders);
         Settings.autoBuild = bool(p, "autoBuild", Settings.autoBuild);
         Settings.lifespanDays = num(p, "lifespanDays", Settings.lifespanDays);
         if (!Files.exists(file)) {
@@ -48,6 +49,7 @@ final class FabricConfig {
             out.setProperty("restDays", String.valueOf(Settings.restDays));
             out.setProperty("starveDays", String.valueOf(Settings.starveDays));
             out.setProperty("buildPerDay", String.valueOf(Settings.buildPerDay));
+            out.setProperty("walkingBuilders", String.valueOf(Settings.walkingBuilders));
             out.setProperty("autoBuild", String.valueOf(Settings.autoBuild));
             out.setProperty("lifespanDays", String.valueOf(Settings.lifespanDays));
             try (var w = Files.newBufferedWriter(file)) {

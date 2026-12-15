@@ -16,7 +16,7 @@ public final class VillageDaily {
         PopulationGrowth.tick(level, reg, village, day);
         Repair.tick(level, reg, village);
         io.github.gustathecreator.villagersoverhaul.building.AutoBuild.tick(level, reg, village);
-        io.github.gustathecreator.villagersoverhaul.building.Construction.tick(level, reg, village);
+        io.github.gustathecreator.villagersoverhaul.building.Builders.daily(level, reg, village);
         Starvation.tick(level, reg, village);
         Ageing.tick(level, reg, village, day);
     }

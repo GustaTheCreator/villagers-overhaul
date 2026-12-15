@@ -32,6 +32,8 @@ final class ModConfig {
             B.comment("Days in a row without food before a village with a Town Hall board loses a villager (0 = off)").defineInRange("starveDays", 5, 0, 1000);
     private static final ModConfigSpec.IntValue BUILD_PER_DAY =
             B.comment("Blocks a village places per Minecraft day on its build sites, paid from its stock (0 = off)").defineInRange("buildPerDay", 64, 0, 100000);
+    private static final ModConfigSpec.BooleanValue WALKING_BUILDERS =
+            B.comment("A villager walks to the build site and places the day's blocks one by one (false = placed at once)").define("walkingBuilders", true);
     private static final ModConfigSpec.BooleanValue AUTO_BUILD =
             B.comment("A village short of beds, with a Town Hall board and enough stock, starts a hut by itself").define("autoBuild", true);
     private static final ModConfigSpec.IntValue LIFESPAN_DAYS =
@@ -50,6 +52,7 @@ final class ModConfig {
                 Settings.catchUp = CATCH_UP.get();
                 Settings.restDays = REST_DAYS.get();
                 Settings.buildPerDay = BUILD_PER_DAY.get();
+                Settings.walkingBuilders = WALKING_BUILDERS.get();
                 Settings.autoBuild = AUTO_BUILD.get();
                 Settings.lifespanDays = LIFESPAN_DAYS.get();
                 Settings.starveDays = STARVE_DAYS.get();
