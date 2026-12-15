@@ -56,6 +56,7 @@ public final class BoardMenu extends AbstractContainerMenu {
     private final Village village;
     private final BlockPos board;
     private int ticks;
+    private List<VillageNeeds.ItemNeed> allNeeds = List.of();
 
     public static int needX(int i) {
         return 137 + (i % 2) * 58;
@@ -77,6 +78,11 @@ public final class BoardMenu extends AbstractContainerMenu {
         this.village = village;
         this.board = board;
         addSlot(new Slot(donate, 0, DONATE_X, DONATE_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return BoardMenu.this.level == null || BoardMenu.this.accepted(stack) > 0; // the client cannot know the needs: the server decides
+            }
+
             @Override
             public void setChanged() {
                 super.setChanged();
@@ -136,14 +142,29 @@ public final class BoardMenu extends AbstractContainerMenu {
         return slots.get(NEED_SLOT + i).getItem();
     }
 
+    /** How many of this item the village still needs; 0 for anything it does not need (any kind of food counts as food). */
+    private int accepted(ItemStack stack) {
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        if (VillageNeeds.FOOD.contains(id)) {
+            id = VillageNeeds.FOOD.get(0);
+        }
+        for (var need : allNeeds) {
+            if (need.item().equals(id)) {
+                return need.amount();
+            }
+        }
+        return 0;
+    }
+
+    /** Donates only what the village needs; the rest of the stack stays in the slot and goes back to the player. */
     private void donateNow() {
         if (level == null) {
             return;
         }
         ItemStack stack = donate.getItem(0);
-        if (!stack.isEmpty()) {
-            BoardStock.donate(level, reg, village, board, stack);
-            donate.setItem(0, ItemStack.EMPTY);
+        int give = Math.min(stack.getCount(), accepted(stack));
+        if (!stack.isEmpty() && give > 0) {
+            BoardStock.donate(level, reg, village, board, stack.split(give));
             refresh();
         }
     }
@@ -170,7 +191,8 @@ public final class BoardMenu extends AbstractContainerMenu {
             }
         }
         var hut = Blueprints.get(AutoBuild.HOUSE);
-        var items = VillageNeeds.items(stats, stock, siteCosts, hut == null ? null : hut.remainingCost(0, ""), NEEDS);
+        allNeeds = VillageNeeds.items(stats, stock, siteCosts, hut == null ? null : hut.remainingCost(0, ""), Integer.MAX_VALUE);
+        var items = allNeeds.subList(0, Math.min(NEEDS, allNeeds.size()));
         for (int i = 0; i < NEEDS; i++) {
             ItemStack icon = ItemStack.EMPTY;
             ItemStack label = ItemStack.EMPTY;

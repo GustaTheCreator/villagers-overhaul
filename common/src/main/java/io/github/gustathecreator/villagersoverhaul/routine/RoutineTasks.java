@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items;
  */
 public final class RoutineTasks {
     private static final int INTERVAL = 20;
+    private static final int BITE_EVERY = 8;
     private static final double CHAT_RANGE = 4;
 
     private RoutineTasks() {}
@@ -44,7 +45,9 @@ public final class RoutineTasks {
         }
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BREAD)),
                 v.getX(), v.getEyeY() - 0.2, v.getZ(), 5, 0.15, 0.1, 0.15, 0.05);
-        level.playSound(null, v.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.5f, 1.0f);
+        if ((v.tickCount / INTERVAL) % BITE_EVERY == 0) { // a bite every few seconds, not every second
+            level.playSound(null, v.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.25f, 1.0f);
+        }
     }
 
     private static void chat(ServerLevel level, Villager v) {

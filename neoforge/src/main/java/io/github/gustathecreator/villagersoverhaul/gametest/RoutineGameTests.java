@@ -146,6 +146,8 @@ public class RoutineGameTests {
     public static void boardCountsSideChestAndTakesDonations(GameTestHelper h) {
         var level = h.getLevel();
         var reg = VillageRegistry.get(level);
+        h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
+        h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 4); // 2 villagers: 8 food wanted
         BlockPos board = new BlockPos(2, 2, 2);
         BlockPos chestPos = new BlockPos(3, 2, 2);
         h.setBlock(board, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("villagers_overhaul:town_hall_board")));
@@ -167,8 +169,20 @@ public class RoutineGameTests {
         }
         h.assertTrue(slot >= 0, "carrots not in menu slots");
         menu.clicked(slot, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
-        h.assertTrue(player.getInventory().getItem(0).isEmpty(), "carrots still in inventory");
-        h.assertTrue(chest.countItem(Items.CARROT) == 9, "carrots not in the chest: " + chest.countItem(Items.CARROT));
+        // 8 food wanted, 5 bread already there: only 3 carrots are taken, the other 6 stay in the slot
+        h.assertTrue(chest.countItem(Items.CARROT) == 3, "should take only what is needed: " + chest.countItem(Items.CARROT));
+        h.assertTrue(menu.slots.get(io.github.gustathecreator.villagersoverhaul.board.BoardMenu.DONATE_SLOT).getItem().getCount() == 6, "the surplus must stay in the donation slot");
+        // things the village does not need are refused
+        player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("villagers_overhaul:town_hall_board"))));
+        menu.broadcastChanges();
+        int boardSlot = -1;
+        for (int i = io.github.gustathecreator.villagersoverhaul.board.BoardMenu.INVENTORY_SLOT; i < menu.slots.size(); i++) {
+            if (menu.slots.get(i).getItem().getItem() == player.getInventory().getItem(1).getItem()) {
+                boardSlot = i;
+            }
+        }
+        menu.clicked(boardSlot, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, player);
+        h.assertTrue(!player.getInventory().getItem(1).isEmpty(), "an unneeded item was donated");
         menu.clicked(io.github.gustathecreator.villagersoverhaul.board.BoardMenu.NEED_SLOT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
         h.assertTrue(menu.getCarried().isEmpty(), "took something from the display");
         h.setBlock(board, net.minecraft.world.level.block.Blocks.AIR);

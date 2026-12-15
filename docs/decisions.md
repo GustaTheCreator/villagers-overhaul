@@ -72,3 +72,4 @@
 2026-12-15 — Town Hall board gets its own screen (left stats panel in wood/parchment, right needs list in vanilla style, one donation slot); six stats chosen by us; plan in docs/board-screen-plan.md — user mockup
 2026-12-15 — Board screen syncs texts as named paper stacks in off-screen slots, needs as display item slots, one donation slot — vanilla menu sync, no custom packets or per-loader network code
 2026-12-15 — Builds are done by the villager closest to the site (walks there in working hours, one block per ~8 ticks, falls back to instant placement after 60 s); jobs are in-memory, one per village per day — visible construction without a new brain activity
+2026-12-15 — Board donation slot accepts only needed items and only the needed amount (surplus stays in the slot, returned on close); eat sound plays on 1 of 8 bites at volume 0.25 — donating 64 bread for a need of 8 and the board item itself was possible; the constant eat sound was annoying
