@@ -1,0 +1,34 @@
+package io.github.gustathecreator.villagersoverhaul.building;
+
+/** Swaps a blueprint's oak materials for the wood of the local biome. Pure, unit-tested. */
+public final class BiomeStyle {
+    private static final String OAK = "minecraft:oak_";
+
+    private BiomeStyle() {}
+
+    /** Wood prefix for a biome id path such as "desert" or "snowy_taiga". */
+    public static String wood(String biomePath) {
+        if (biomePath.contains("desert") || biomePath.contains("badlands") || biomePath.contains("savanna")) {
+            return "minecraft:acacia_";
+        }
+        if (biomePath.contains("taiga") || biomePath.contains("snowy") || biomePath.contains("grove") || biomePath.contains("frozen")) {
+            return "minecraft:spruce_";
+        }
+        if (biomePath.contains("jungle")) {
+            return "minecraft:jungle_";
+        }
+        if (biomePath.contains("birch")) {
+            return "minecraft:birch_";
+        }
+        if (biomePath.contains("mangrove") || biomePath.contains("swamp")) {
+            return "minecraft:mangrove_";
+        }
+        return OAK;
+    }
+
+    /** The block state string for this biome: "minecraft:oak_door[half=lower]" becomes "minecraft:spruce_door[half=lower]" in a taiga. */
+    public static String substitute(String biomePath, String state) {
+        String wood = wood(biomePath);
+        return state.startsWith(OAK) ? wood + state.substring(OAK.length()) : state;
+    }
+}

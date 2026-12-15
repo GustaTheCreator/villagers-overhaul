@@ -301,6 +301,38 @@ public class RoutineGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "build1", timeoutTicks = 200)
+    public static void villageBuildsHutFromStock(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(40, () -> {
+            var village = reg.villageFor(level, v.blockPosition());
+            var stock = reg.stockOf(village);
+            int old = io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay;
+            io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay = 1000;
+            var at = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+            var site = io.github.gustathecreator.villagersoverhaul.building.Construction.start(level, reg, "hut", at.getX(), at.getZ());
+            h.assertTrue(site != null, "hut blueprint not loaded");
+            int placed = io.github.gustathecreator.villagersoverhaul.building.Construction.tick(level, reg, village);
+            h.assertTrue(placed == 0, "built without material");
+            for (String id : new String[] {"oak_planks", "acacia_planks", "spruce_planks", "cobblestone"}) {
+                stock.add("minecraft:" + id, 200);
+            }
+            for (String id : new String[] {"oak_log", "glass_pane", "oak_door", "red_bed", "acacia_log", "acacia_door", "spruce_log", "spruce_door", "jungle_log", "jungle_door", "birch_log", "birch_door", "mangrove_log", "mangrove_door", "birch_planks", "jungle_planks", "mangrove_planks"}) {
+                stock.add("minecraft:" + id, 20);
+            }
+            io.github.gustathecreator.villagersoverhaul.building.Construction.tick(level, reg, village);
+            io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay = old;
+            var bp = io.github.gustathecreator.villagersoverhaul.building.Blueprints.get("hut");
+            h.assertTrue(site.progress == bp.steps().size() && reg.buildSitesOf(village).isEmpty(), "site not finished: " + site.progress + "/" + bp.steps().size());
+            boolean bed = level.getBlockState(site.origin.offset(2, 1, 3)).is(net.minecraft.tags.BlockTags.BEDS);
+            h.assertTrue(bed, "no bed built");
+            h.assertTrue(level.getBlockState(site.origin.offset(2, 1, 4)).is(net.minecraft.tags.BlockTags.DOORS), "no door built");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

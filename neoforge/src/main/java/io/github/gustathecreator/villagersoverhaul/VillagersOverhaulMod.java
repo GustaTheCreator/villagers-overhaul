@@ -38,6 +38,7 @@ public class VillagersOverhaulMod {
                 io.github.gustathecreator.villagersoverhaul.village.Repair.record(level, java.util.List.of(e.getPos()));
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent e) -> e.addListener(new io.github.gustathecreator.villagersoverhaul.building.Blueprints()));
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
             if (e.getEntity() instanceof Villager villager) {
                 VillagerNaming.ensureNamed(villager);

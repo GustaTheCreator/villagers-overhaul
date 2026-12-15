@@ -1,0 +1,35 @@
+{
+ "palette": {
+  "D": "minecraft:dirt",
+  "F": "minecraft:farmland[moisture=7]",
+  "W": "minecraft:water",
+  "O": "minecraft:oak_fence",
+  "C": "minecraft:wheat[age=0]",
+  "G": "minecraft:oak_fence_gate[facing=south]",
+  ".": "minecraft:air"
+ },
+ "layers": [
+  [
+   "DDDDDDDDD",
+   "DFFFFFFFD",
+   "DFFFFFFFD",
+   "DFFFFFFFD",
+   "DFFFWFFFD",
+   "DFFFFFFFD",
+   "DFFFFFFFD",
+   "DFFFFFFFD",
+   "DDDDDDDDD"
+  ],
+  [
+   "OOOOOOOOO",
+   "OCCCCCCCO",
+   "OCCCCCCCO",
+   "OCCCCCCCO",
+   "OCCC.CCCO",
+   "OCCCCCCCO",
+   "OCCCCCCCO",
+   "OCCCCCCCO",
+   "OOOOGOOOO"
+  ]
+ ]
+}

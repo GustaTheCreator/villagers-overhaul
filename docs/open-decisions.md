@@ -6,7 +6,7 @@ Stopped here, need the author's call. Provisional defaults in brackets; the code
 - Destination weights per type [market 3, town_square 3, park 2, tavern 2]; should they live in a datapack?
 - Death: starvation done; no ageing/lifespan.
 - Reputation: only donations raise it; what lowers it (killing a villager, attacking, raids)?
-- Construction (req 6, 14, 19, 20): blueprint format (vanilla structure NBT vs own JSON), which buildings first (house, farm), who builds (villagers placing blocks, or the player helps), the tick budget per village, and what "repair" restores (snapshot at adoption vs blueprint).
+- Construction: who starts a project automatically (needs-driven), rotation, villagers physically walking to the site, build-site blockers on the board (see issues).
 - Catch-up beyond farmers (other professions' output, building progress) once construction exists; farm rate 8 bread/farmer/day is a guess.
 - Board look: placeholder model (bookshelf sides, oak planks) and a 3x3 recipe; real texture with post-its and a facing direction later. The screen is unverified in a real client.
 - Repair: damage log done for explosions. Open: also log fire/mob griefing? rebuild bed/door pairs cost?

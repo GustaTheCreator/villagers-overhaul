@@ -30,6 +30,8 @@ final class ModConfig {
             B.comment("The last day of each calendar week is a rest day: villagers do not work and gather instead").define("restDays", true);
     private static final ModConfigSpec.IntValue STARVE_DAYS =
             B.comment("Days in a row without food before a village with a Town Hall board loses a villager (0 = off)").defineInRange("starveDays", 5, 0, 1000);
+    private static final ModConfigSpec.IntValue BUILD_PER_DAY =
+            B.comment("Blocks a village places per Minecraft day on its build sites, paid from its stock (0 = off)").defineInRange("buildPerDay", 64, 0, 100000);
     private static final ModConfigSpec SPEC = B.build();
 
     private ModConfig() {}
@@ -43,6 +45,7 @@ final class ModConfig {
                 Settings.announceVillage = ANNOUNCE_VILLAGE.get();
                 Settings.catchUp = CATCH_UP.get();
                 Settings.restDays = REST_DAYS.get();
+                Settings.buildPerDay = BUILD_PER_DAY.get();
                 Settings.starveDays = STARVE_DAYS.get();
                 Settings.growthDays = GROWTH_DAYS.get();
                 Settings.repairPerDay = REPAIR_PER_DAY.get();

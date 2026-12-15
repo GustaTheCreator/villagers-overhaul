@@ -13,6 +13,7 @@ A Minecraft 1.21.1 mod (NeoForge; Fabric later) that gives villagers a life, ins
 - **Rest day:** the last day of each calendar week, villagers skip work and spend the day idling and gathering.
 - **Starvation:** a village with a Town Hall board and no food for `starveDays` days in a row loses its longest-lived adult (never the last one).
 - **Location markers:** place a Market, Park, Tavern or Town Square Marker block (shapeless: planks + emerald / sapling / bread / stone) to mark a 13x13 area around it; breaking it removes the area. Villagers gather at marked locations while socialising.
+- **Construction:** `/villagers build <blueprint>` (op) starts a building at your position (`hut`, `farm_plot`; datapacks can add more under `data/<ns>/blueprints/`). Villagers place `buildPerDay` blocks a day, one item each from the village stock, with a cobblestone foundation and oak swapped for the local biome's wood.
 - **Growth:** a village with a spare bed and enough food in its stock gains a baby villager every `growthDays` days (about 1.7 real hours at the default 5).
 - **Calendar:** day, week, month and year from world time; `/villagers date` shows it.
 - **Marked locations:** `/villagers location add <market|park|tavern|town_square> <from> <to>` marks a box; while the village socialises, villagers go to one of them (weighted choice, different each day) instead of the bell. `/villagers location list` shows them.
@@ -35,6 +36,7 @@ File `villagers_overhaul-common.toml`:
 | `repairPerDay` | `32` | Blocks of explosion damage a village rebuilds per day from its stock (0 = off) |
 | `restDays` | `true` | The last day of each calendar week is a rest day: no work, villagers gather instead |
 | `starveDays` | `5` | Days in a row without food before a village with a Town Hall board loses a villager (0 = off) |
+| `buildPerDay` | `64` | Blocks a village places per day on its build sites, paid from its stock (0 = off) |
 | `growthDays` | `5` | Minecraft days between new villagers in a village with a spare bed and enough food (0 = off) |
 | `daysPerWeek` | `7` | Minecraft days in a calendar week |
 | `daysPerMonth` | `28` | Minecraft days in a calendar month |

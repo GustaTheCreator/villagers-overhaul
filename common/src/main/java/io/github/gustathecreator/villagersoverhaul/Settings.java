@@ -25,5 +25,8 @@ public final class Settings {
     /** Days in a row without food before a village with a board loses a villager; 0 turns it off. */
     public static volatile int starveDays = 5;
 
+    /** Blocks a village places per Minecraft day on its build sites; 0 turns building off. */
+    public static volatile int buildPerDay = 64;
+
     private Settings() {}
 }

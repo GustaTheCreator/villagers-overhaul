@@ -1,0 +1,140 @@
+package io.github.gustathecreator.villagersoverhaul.building;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.gustathecreator.villagersoverhaul.Settings;
+import io.github.gustathecreator.villagersoverhaul.board.BoardStock;
+import io.github.gustathecreator.villagersoverhaul.village.Village;
+import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Staged building: each Minecraft day a village with at least one adult villager places up to
+ * {@code buildPerDay} blocks of its sites, paying one item per block from the village stock.
+ * It stops (and waits) when the stock lacks the next item. Floors get a cobblestone foundation on uneven ground.
+ */
+public final class Construction {
+    private static final int FOUNDATION_DEPTH = 4;
+
+    private Construction() {}
+
+    /** Starts a site with its corner at x,z on the local surface. Returns null for an unknown blueprint. */
+    public static BuildSite start(ServerLevel level, VillageRegistry reg, String blueprint, int x, int z) {
+        Blueprint bp = Blueprints.get(blueprint);
+        if (bp == null) {
+            return null;
+        }
+        int cx = x + bp.width() / 2;
+        int cz = z + bp.depth() / 2;
+        BlockPos origin = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), z);
+        String style = level.getBiome(new BlockPos(cx, origin.getY(), cz)).unwrapKey().map(k -> k.location().getPath()).orElse("plains");
+        BuildSite site = new BuildSite(blueprint, origin, style, 0);
+        reg.buildSitesOf(reg.villageFor(level, origin)).add(site);
+        reg.setDirty();
+        return site;
+    }
+
+    /** Free pieces: air, fluids, items-less blocks, and the second half of beds and doors. */
+    static boolean free(BlockState s) {
+        return s.isAir() || s.getBlock().asItem() == net.minecraft.world.item.Items.AIR
+                || (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER)
+                || (s.hasProperty(BlockStateProperties.BED_PART) && s.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD);
+    }
+
+    /** Returns how many blocks were placed. */
+    public static int tick(ServerLevel level, VillageRegistry reg, Village village) {
+        var sites = reg.buildSitesOf(village);
+        int budget = Settings.buildPerDay;
+        if (sites.isEmpty() || budget <= 0) {
+            return 0;
+        }
+        int r = VillageRegistry.VILLAGE_RADIUS;
+        boolean builder = !level.getEntitiesOfClass(Villager.class, new AABB(village.center()).inflate(r, level.getHeight(), r),
+                v -> !v.isBaby() && !v.isRemoved() && reg.villageAt(v.blockPosition(), r) == village).isEmpty();
+        if (!builder) {
+            return 0;
+        }
+        int placed = 0;
+        var lookup = level.registryAccess().lookupOrThrow(Registries.BLOCK);
+        Map<String, BlockState> parsed = new HashMap<>();
+        var done = new java.util.ArrayList<BuildSite>();
+        for (BuildSite site : sites) {
+            Blueprint bp = Blueprints.get(site.blueprint);
+            if (bp == null) {
+                done.add(site);
+                continue;
+            }
+            while (budget > 0 && site.progress < bp.steps().size()) {
+                Blueprint.Step step = bp.steps().get(site.progress);
+                String text = BiomeStyle.substitute(site.style, step.state());
+                BlockState state = parsed.get(text);
+                if (state == null) {
+                    try {
+                        state = BlockStateParser.parseForBlock(lookup, text, false).blockState();
+                    } catch (CommandSyntaxException e) {
+                        state = Blocks.AIR.defaultBlockState();
+                    }
+                    parsed.put(text, state);
+                }
+                BlockPos pos = site.origin.offset(step.dx(), step.dy(), step.dz());
+                if (!level.isLoaded(pos)) {
+                    break;
+                }
+                if (level.getBlockState(pos) == state) {
+                    site.progress++;
+                    continue;
+                }
+                if (!free(state) && !BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()).toString(), 1)) {
+                    break; // out of material: wait for the stock to be refilled
+                }
+                if (step.dy() == 0 && !state.isAir()) {
+                    foundation(level, reg, village, pos.below());
+                }
+                boolean twoPart = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
+                level.setBlock(pos, state, twoPart ? 18 : 3); // two-part blocks must not be shape-updated before their other half exists
+                site.progress++;
+                budget--;
+                placed++;
+            }
+            if (site.progress >= bp.steps().size()) {
+                done.add(site);
+            }
+            if (budget <= 0) {
+                break;
+            }
+        }
+        if (placed > 0 || !done.isEmpty()) {
+            sites.removeAll(done);
+            reg.setDirty();
+        }
+        return placed;
+    }
+
+    /** Fills air or fluid under a floor block with cobblestone, a few blocks down, while the stock lasts. */
+    private static void foundation(ServerLevel level, VillageRegistry reg, Village village, BlockPos from) {
+        for (int i = 0; i < FOUNDATION_DEPTH; i++) {
+            BlockPos p = from.below(i);
+            BlockState cur = level.getBlockState(p);
+            if (!(cur.isAir() || cur.canBeReplaced() || !cur.getFluidState().isEmpty())) {
+                return;
+            }
+            if (!BoardStock.take(level, reg, village, "minecraft:cobblestone", 1)) {
+                return;
+            }
+            level.setBlock(p, Blocks.COBBLESTONE.defaultBlockState(), 3);
+        }
+    }
+}

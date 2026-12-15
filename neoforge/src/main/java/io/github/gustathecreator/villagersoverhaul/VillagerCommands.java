@@ -23,6 +23,8 @@ import net.minecraft.network.chat.Component;
 final class VillagerCommands {
     private static final SuggestionProvider<CommandSourceStack> TYPES = (c, b) -> SharedSuggestionProvider.suggest(Location.TYPES, b);
 
+    private static final SuggestionProvider<CommandSourceStack> BLUEPRINTS = (c, b) -> SharedSuggestionProvider.suggest(io.github.gustathecreator.villagersoverhaul.building.Blueprints.names(), b);
+
     private VillagerCommands() {}
 
     static void register(CommandDispatcher<CommandSourceStack> d) {
@@ -30,6 +32,9 @@ final class VillagerCommands {
                 .then(Commands.literal("date").executes(VillagerCommands::date))
                 .then(Commands.literal("village").executes(VillagerCommands::village))
                 .then(Commands.literal("donate").executes(VillagerCommands::donate))
+                .then(Commands.literal("build").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("status").executes(VillagerCommands::buildStatus))
+                        .then(Commands.argument("blueprint", StringArgumentType.word()).suggests(BLUEPRINTS).executes(VillagerCommands::build)))
                 .then(Commands.literal("location")
                         .then(Commands.literal("list").executes(VillagerCommands::listLocations))
                         .then(Commands.literal("add").requires(s -> s.hasPermission(2))
@@ -99,6 +104,30 @@ final class VillagerCommands {
         reg.locations.add(Location.of(type, a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ()));
         reg.setDirty();
         return say(c, "Added " + type);
+    }
+
+    private static int build(CommandContext<CommandSourceStack> c) {
+        var level = c.getSource().getLevel();
+        BlockPos at = BlockPos.containing(c.getSource().getPosition());
+        var site = io.github.gustathecreator.villagersoverhaul.building.Construction.start(level, VillageRegistry.get(level), StringArgumentType.getString(c, "blueprint"), at.getX(), at.getZ());
+        if (site == null) {
+            return fail(c, "Unknown blueprint; use one of " + io.github.gustathecreator.villagersoverhaul.building.Blueprints.names());
+        }
+        return say(c, "Site started at " + site.origin.toShortString() + " (" + site.style + " style). Stock the village with materials; villagers build " + io.github.gustathecreator.villagersoverhaul.Settings.buildPerDay + " blocks a day.");
+    }
+
+    private static int buildStatus(CommandContext<CommandSourceStack> c) {
+        var level = c.getSource().getLevel();
+        var reg = VillageRegistry.get(level);
+        int n = 0;
+        for (var v : reg.villages) {
+            for (var s : reg.buildSitesOf(v)) {
+                var bp = io.github.gustathecreator.villagersoverhaul.building.Blueprints.get(s.blueprint);
+                say(c, v.name() + ": " + s.blueprint + " at " + s.origin.toShortString() + " " + s.progress + "/" + (bp == null ? "?" : bp.steps().size()));
+                n++;
+            }
+        }
+        return n == 0 ? say(c, "No build sites") : n;
     }
 
     private static int listLocations(CommandContext<CommandSourceStack> c) {
