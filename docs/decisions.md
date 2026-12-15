@@ -76,3 +76,5 @@
 2026-12-15 — GameTests start from an empty registry (VillageRegistry.reset via Fresh.registry) — all test structures lie inside one 80-block village radius, so tests contaminated each other and were flaky
 2026-12-15 — Prism tests are driven through the ai-mine bridge (jar in the instance mods/) — never the user's mouse or keyboard
 2026-12-15 — Five project skills in .agents/skills (gametest, client-test, content, board-assets, loader-parity), junction .claude/skills ignored — recurring project-specific procedures, single-purpose; generic process stays in the personal mod-testing skill
+2026-12-15 — Blueprint variants per biome: _arid, _badlands, _snowy, _jungle, _swamp, _cherry (plain as fallback); cherry_grove is cherry, not snowy — "grove" matches only the exact grove biome (mangrove contains "grove")
+2026-12-15 — common tests may use gson (testImplementation, same version Minecraft bundles) to validate shipped blueprint JSON — avoids hand-parsing

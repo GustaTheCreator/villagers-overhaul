@@ -1,0 +1,42 @@
+{
+ "palette": {
+  "P": "minecraft:bamboo_planks",
+  "L": "minecraft:jungle_log",
+  "G": "minecraft:glass_pane",
+  "D": "minecraft:jungle_door[half=lower,facing=south]",
+  "U": "minecraft:jungle_door[half=upper,facing=south]",
+  "B": "minecraft:red_bed[facing=north,part=foot]",
+  "H": "minecraft:red_bed[facing=north,part=head]",
+  ".": "minecraft:air"
+ },
+ "layers": [
+  [
+   "PPPPP",
+   "PPPPP",
+   "PPPPP",
+   "PPPPP",
+   "PPPPP"
+  ],
+  [
+   "LPPPL",
+   "P...P",
+   "P.H.P",
+   "P.B.P",
+   "LPDPL"
+  ],
+  [
+   "LPGPL",
+   "P...P",
+   "G...G",
+   "P...P",
+   "LPUPL"
+  ],
+  [
+   "PPPPP",
+   "PPPPP",
+   "PPPPP",
+   "PPPPP",
+   "PPPPP"
+  ]
+ ]
+}

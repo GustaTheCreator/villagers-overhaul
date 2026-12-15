@@ -71,4 +71,61 @@ class BuildingTest {
         assertEquals("_snowy", BiomeStyle.variant("snowy_plains"));
         assertEquals("", BiomeStyle.variant("plains"));
     }
+
+    @Test
+    void biomeVariantsCoverEveryStyleAndCherryGroveIsNotSnowy() {
+        assertEquals("_badlands", BiomeStyle.variant("eroded_badlands"));
+        assertEquals("_arid", BiomeStyle.variant("savanna_plateau"));
+        assertEquals("_cherry", BiomeStyle.variant("cherry_grove"));
+        assertEquals("minecraft:cherry_", BiomeStyle.wood("cherry_grove"));
+        assertEquals("_snowy", BiomeStyle.variant("grove"));
+        assertEquals("_jungle", BiomeStyle.variant("bamboo_jungle"));
+        assertEquals("_swamp", BiomeStyle.variant("mangrove_swamp"));
+        assertEquals("minecraft:cherry_door", BiomeStyle.substitute("cherry_grove", "minecraft:oak_door"));
+    }
+
+    private static java.util.Map<String, Blueprint> shipped() throws Exception {
+        var dir = java.nio.file.Path.of(BuildingTest.class.getResource("/data/villagers_overhaul/blueprints").toURI());
+        var out = new java.util.TreeMap<String, Blueprint>();
+        try (var files = java.nio.file.Files.list(dir)) {
+            for (var f : files.toList()) {
+                String name = f.getFileName().toString().replace(".json", "");
+                out.put(name, Blueprint.fromJson(name, com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f)).getAsJsonObject()));
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void everyShippedBlueprintParsesAndVariantsKeepTheFootprint() throws Exception {
+        var all = shipped();
+        org.junit.jupiter.api.Assertions.assertTrue(all.containsKey("hut") && all.containsKey("farm_plot"));
+        for (var e : all.entrySet()) {
+            String base = e.getKey().replaceAll("_(arid|badlands|snowy|jungle|swamp|cherry)$", "");
+            org.junit.jupiter.api.Assertions.assertTrue(all.containsKey(base), e.getKey() + " has no plain blueprint to fall back to");
+            assertEquals(all.get(base).width(), e.getValue().width(), e.getKey() + " width");
+            assertEquals(all.get(base).depth(), e.getValue().depth(), e.getKey() + " depth");
+            assertEquals(all.get(base).steps().size(), e.getValue().steps().size(), e.getKey() + " step count");
+        }
+    }
+
+    @Test
+    void everyHutVariantHasOneBedAndOneDoor() throws Exception {
+        for (var e : shipped().entrySet()) {
+            if (!e.getKey().startsWith("hut")) {
+                continue;
+            }
+            long beds = e.getValue().steps().stream().filter(s -> s.state().contains("_bed") && s.state().contains("part=foot")).count();
+            long doors = e.getValue().steps().stream().filter(s -> s.state().contains("_door") && s.state().contains("half=lower")).count();
+            assertEquals(1, beds, e.getKey() + " beds");
+            assertEquals(1, doors, e.getKey() + " doors");
+        }
+    }
+
+    @Test
+    void badBlueprintJsonThrowsInsteadOfLoading() {
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Blueprint.fromJson("x", com.google.gson.JsonParser.parseString("{\"layers\": []}").getAsJsonObject()));
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Blueprint.fromJson("x", com.google.gson.JsonParser.parseString("{\"palette\": {\"ab\": \"minecraft:dirt\"}, \"layers\": []}").getAsJsonObject()));
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Blueprint.fromJson("x", com.google.gson.JsonParser.parseString("{\"palette\": {}}").getAsJsonObject()));
+    }
 }

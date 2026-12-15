@@ -24,6 +24,7 @@ dependencies {
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'com.google.code.gson:gson:2.10.1' // same gson Minecraft bundles; for blueprint JSON tests
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

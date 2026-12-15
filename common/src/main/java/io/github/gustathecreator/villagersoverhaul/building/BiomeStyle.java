@@ -8,10 +8,13 @@ public final class BiomeStyle {
 
     /** Wood prefix for a biome id path such as "desert" or "snowy_taiga". */
     public static String wood(String biomePath) {
+        if (biomePath.contains("cherry")) {
+            return "minecraft:cherry_";
+        }
         if (biomePath.contains("desert") || biomePath.contains("badlands") || biomePath.contains("savanna")) {
             return "minecraft:acacia_";
         }
-        if (biomePath.contains("taiga") || biomePath.contains("snowy") || biomePath.contains("grove") || biomePath.contains("frozen")) {
+        if (biomePath.contains("taiga") || biomePath.contains("snowy") || biomePath.equals("grove") || biomePath.contains("frozen")) {
             return "minecraft:spruce_";
         }
         if (biomePath.contains("jungle")) {
@@ -32,13 +35,25 @@ public final class BiomeStyle {
         return state.startsWith(OAK) ? wood + state.substring(OAK.length()) : state;
     }
 
-    /** Blueprint variant suffix for a biome: "_arid", "_snowy" or "" (the plain blueprint). Pure. */
+    /** Blueprint variant suffix for a biome: "_arid", "_badlands", "_snowy", "_jungle", "_swamp", "_cherry" or "" (the plain blueprint). Pure. */
     public static String variant(String biomePath) {
-        if (biomePath.contains("desert") || biomePath.contains("badlands") || biomePath.contains("savanna")) {
+        if (biomePath.contains("cherry")) {
+            return "_cherry"; // before "grove": cherry_grove is not snowy
+        }
+        if (biomePath.contains("badlands")) {
+            return "_badlands";
+        }
+        if (biomePath.contains("desert") || biomePath.contains("savanna")) {
             return "_arid";
         }
-        if (biomePath.contains("snowy") || biomePath.contains("frozen") || biomePath.contains("grove") || biomePath.contains("ice")) {
+        if (biomePath.contains("snowy") || biomePath.contains("frozen") || biomePath.equals("grove") || biomePath.contains("ice")) {
             return "_snowy";
+        }
+        if (biomePath.contains("jungle") || biomePath.contains("bamboo")) {
+            return "_jungle";
+        }
+        if (biomePath.contains("mangrove") || biomePath.contains("swamp")) {
+            return "_swamp";
         }
         return "";
     }
