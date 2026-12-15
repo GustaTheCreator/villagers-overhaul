@@ -3,6 +3,8 @@ package io.github.gustathecreator.villagersoverhaul.board;
 import io.github.gustathecreator.villagersoverhaul.village.Village;
 import io.github.gustathecreator.villagersoverhaul.village.VillageRegistry;
 import io.github.gustathecreator.villagersoverhaul.village.VillageStock;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,8 +22,14 @@ public final class BoardStock {
 
     /** The chest (or double chest) next to the board, or null. */
     public static Container sideChest(ServerLevel level, BlockPos board) {
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockPos p = board.relative(d);
+        BlockState self = level.getBlockState(board);
+        List<BlockPos> around = new ArrayList<>();
+        for (BlockPos part : self.getBlock() instanceof TownHallBoardBlock ? TownHallBoardBlock.parts(self, board) : List.of(board)) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                around.add(part.relative(d));
+            }
+        }
+        for (BlockPos p : around) {
             if (!level.isLoaded(p)) {
                 continue;
             }

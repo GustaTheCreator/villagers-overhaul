@@ -27,7 +27,6 @@ public record VillageStats(int population, int beds, int homed) {
         var out = new java.util.ArrayList<String>();
         out.add("Population: " + population);
         out.add("Beds: " + beds + " (" + spareBeds() + " spare)");
-        out.add("Homeless: " + homeless());
         if (bedShortage() > 0) {
             out.add("Needs: " + bedShortage() + " more bed" + (bedShortage() == 1 ? "" : "s"));
         }

@@ -161,6 +161,7 @@ public final class Construction {
                 }
                 boolean twoPart = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
                 level.setBlock(pos, state, twoPart ? 18 : 3); // two-part blocks must not be shape-updated before their other half exists
+                io.github.gustathecreator.villagersoverhaul.village.Repair.effect(level, pos, state, placed);
                 site.progress++;
                 budget--;
                 placed++;

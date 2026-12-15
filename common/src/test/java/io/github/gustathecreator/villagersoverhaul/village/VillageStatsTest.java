@@ -20,6 +20,6 @@ class VillageStatsTest {
         var s = new VillageStats(4, 6, 4);
         assertEquals(2, s.spareBeds());
         assertEquals(0, s.bedShortage());
-        assertEquals(3, s.lines().size());
+        assertEquals(2, s.lines().size());
     }
 }

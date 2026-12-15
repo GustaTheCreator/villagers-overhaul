@@ -26,6 +26,15 @@ public final class Repair {
         }
     }
 
+    /** Visible sign of a block put back by villagers: green sparkles, and the block's place sound for every fourth one. */
+    public static void effect(ServerLevel level, BlockPos pos, BlockState state, int index) {
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 3, 0.3, 0.3, 0.3, 0);
+        if (index % 4 == 0) {
+            var sound = state.getSoundType().getPlaceSound();
+            level.playSound(null, pos, sound, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.0f);
+        }
+    }
+
     /** Returns how many blocks were rebuilt. */
     public static int tick(ServerLevel level, VillageRegistry reg, Village village) {
         int budget = Settings.repairPerDay;
@@ -53,6 +62,7 @@ public final class Repair {
                     || BoardStock.take(level, reg, village, BuiltInRegistries.ITEM.getKey(want.getBlock().asItem()).toString(), 1)) { // second halves of beds and doors cost nothing
                 boolean twoPart = want.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF) || want.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART);
                 level.setBlock(pos, want, twoPart ? 18 : 3);
+                effect(level, pos, want, done);
                 log.forget(pos);
                 reg.setDirty();
                 done++;

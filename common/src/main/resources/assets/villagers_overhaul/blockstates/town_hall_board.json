@@ -1,1 +1,94 @@
-{ "variants": { "": { "model": "villagers_overhaul:block/town_hall_board" } } }
+{
+ "variants": {
+  "facing=north,part_x=0,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y0"
+  },
+  "facing=north,part_x=0,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y1"
+  },
+  "facing=north,part_x=1,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y0"
+  },
+  "facing=north,part_x=1,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y1"
+  },
+  "facing=north,part_x=2,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y0"
+  },
+  "facing=north,part_x=2,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y1"
+  },
+  "facing=east,part_x=0,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y0",
+   "y": 90
+  },
+  "facing=east,part_x=0,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y1",
+   "y": 90
+  },
+  "facing=east,part_x=1,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y0",
+   "y": 90
+  },
+  "facing=east,part_x=1,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y1",
+   "y": 90
+  },
+  "facing=east,part_x=2,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y0",
+   "y": 90
+  },
+  "facing=east,part_x=2,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y1",
+   "y": 90
+  },
+  "facing=south,part_x=0,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y0",
+   "y": 180
+  },
+  "facing=south,part_x=0,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y1",
+   "y": 180
+  },
+  "facing=south,part_x=1,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y0",
+   "y": 180
+  },
+  "facing=south,part_x=1,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y1",
+   "y": 180
+  },
+  "facing=south,part_x=2,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y0",
+   "y": 180
+  },
+  "facing=south,part_x=2,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y1",
+   "y": 180
+  },
+  "facing=west,part_x=0,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y0",
+   "y": 270
+  },
+  "facing=west,part_x=0,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x0_y1",
+   "y": 270
+  },
+  "facing=west,part_x=1,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y0",
+   "y": 270
+  },
+  "facing=west,part_x=1,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x1_y1",
+   "y": 270
+  },
+  "facing=west,part_x=2,part_y=0": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y0",
+   "y": 270
+  },
+  "facing=west,part_x=2,part_y=1": {
+   "model": "villagers_overhaul:block/town_hall_board_x2_y1",
+   "y": 270
+  }
+ }
+}

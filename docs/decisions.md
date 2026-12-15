@@ -68,3 +68,4 @@
 2026-12-15 — Fabric module added (Loom 1.8.13, Fabric API 0.116.19); VillagerCommands and Harm moved to common, FireBlockMixin split per loader (NeoForge adds a Direction parameter to checkBurnOut) — only registration/events stay loader-specific
 2026-12-15 — Work tasks are a profession-to-craft table (tool, particle, sound); vanilla has no baker/forester/beekeeper/gardener professions, so those stay out — only vanilla professions are supported
 2026-12-15 — Blueprint variants by biome via name suffix (`hut_arid`, `hut_snowy`); AutoBuild picks the variant when it exists — datapacks add variants without code
+2026-12-15 â€” Town Hall board is a thin 3x2 panel of six parts (facing + part_x/part_y), chest next to any part is the storage; repairs and construction show green particles and place sounds; "Homeless" line dropped from the board (the bed need already says it) â€” user feedback after real-client test
