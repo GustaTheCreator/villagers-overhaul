@@ -333,6 +333,30 @@ public class RoutineGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "auto1", timeoutTicks = 200)
+    public static void bedShortStartsHutOnlyWithStockAndBoard(GameTestHelper h) {
+        var level = h.getLevel();
+        Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
+        var reg = VillageRegistry.get(level);
+        h.runAfterDelay(40, () -> {
+            var village = reg.villageFor(level, v.blockPosition());
+            var boardPos = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3));
+            level.setBlockAndUpdate(boardPos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("villagers_overhaul:town_hall_board")).defaultBlockState());
+            reg.registerBoard(village, boardPos);
+            h.assertTrue(io.github.gustathecreator.villagersoverhaul.building.AutoBuild.tick(level, reg, village, new io.github.gustathecreator.villagersoverhaul.village.VillageStats(2, 0, 0)) == null, "started without stock");
+            var stock = reg.stockOf(village);
+            for (String id : new String[] {"oak_planks", "acacia_planks", "spruce_planks", "birch_planks", "jungle_planks", "mangrove_planks", "oak_log", "acacia_log", "spruce_log", "birch_log", "jungle_log", "mangrove_log", "glass_pane", "oak_door", "acacia_door", "spruce_door", "birch_door", "jungle_door", "mangrove_door", "red_bed"}) {
+                stock.add("minecraft:" + id, 200);
+            }
+            var site = io.github.gustathecreator.villagersoverhaul.building.AutoBuild.tick(level, reg, village, new io.github.gustathecreator.villagersoverhaul.village.VillageStats(2, 0, 0));
+            level.removeBlock(boardPos, false);
+            h.assertTrue(site != null, "no hut started");
+            h.assertTrue(reg.buildSitesOf(village).size() == 1, "site not registered");
+            reg.buildSitesOf(village).clear();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);

@@ -22,4 +22,23 @@ class BuildingTest {
         assertEquals("minecraft:oak_planks", BiomeStyle.substitute("plains", "minecraft:oak_planks"));
         assertEquals("minecraft:glass_pane", BiomeStyle.substitute("desert", "minecraft:glass_pane"));
     }
+
+    @Test
+    void costCountsBedsAndDoorsOnce() {
+        Blueprint b = Blueprint.parse("t", java.util.Map.of('P', "minecraft:oak_planks", 'B', "minecraft:red_bed[part=foot]", 'H', "minecraft:red_bed[part=head]", 'D', "minecraft:oak_door[half=lower]", 'U', "minecraft:oak_door[half=upper]", '.', "minecraft:air"),
+                java.util.List.of(java.util.List.of("PPBH.", "DU...")));
+        assertEquals(java.util.Map.of("minecraft:oak_planks", 2, "minecraft:red_bed", 1, "minecraft:oak_door", 1), b.cost());
+    }
+
+    @Test
+    void siteFinderPrefersNearRingsAndFlatGround() {
+        var c = SiteFinder.candidates(100, 100);
+        assertEquals(32, c.size());
+        assertEquals(88, c.get(0)[0]);
+        assertEquals(88, c.get(0)[1]);
+        org.junit.jupiter.api.Assertions.assertTrue(SiteFinder.flat(64, 65, 66));
+        org.junit.jupiter.api.Assertions.assertFalse(SiteFinder.flat(64, 67));
+        org.junit.jupiter.api.Assertions.assertTrue(SiteFinder.overlaps(0, 0, 5, 5, 5, 0, 5, 5));
+        org.junit.jupiter.api.Assertions.assertFalse(SiteFinder.overlaps(0, 0, 5, 5, 6, 0, 5, 5));
+    }
 }

@@ -66,6 +66,20 @@ public final class Blueprint {
         return parse(name, palette, layers);
     }
 
+    /** Items needed, by block id (no state), counting beds and doors once. Air is free. */
+    public Map<String, Integer> cost() {
+        Map<String, Integer> out = new java.util.TreeMap<>();
+        for (Step st : steps) {
+            String s = st.state();
+            if (s.contains("part=head") || s.contains("half=upper") || s.equals("minecraft:air")) {
+                continue;
+            }
+            int i = s.indexOf('[');
+            out.merge(i < 0 ? s : s.substring(0, i), 1, Integer::sum);
+        }
+        return out;
+    }
+
     public String name() {
         return name;
     }

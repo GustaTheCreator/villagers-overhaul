@@ -40,11 +40,18 @@ public final class Construction {
         int cx = x + bp.width() / 2;
         int cz = z + bp.depth() / 2;
         BlockPos origin = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), z);
-        String style = level.getBiome(new BlockPos(cx, origin.getY(), cz)).unwrapKey().map(k -> k.location().getPath()).orElse("plains");
+        String style = styleAt(level, bp, x, z);
         BuildSite site = new BuildSite(blueprint, origin, style, 0);
         reg.buildSitesOf(reg.villageFor(level, origin)).add(site);
         reg.setDirty();
         return site;
+    }
+
+    /** Biome path (plains, taiga...) at the centre of a footprint; picks the wood. */
+    static String styleAt(ServerLevel level, Blueprint bp, int x, int z) {
+        int cx = x + bp.width() / 2;
+        int cz = z + bp.depth() / 2;
+        return level.getBiome(new BlockPos(cx, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), cz)).unwrapKey().map(k -> k.location().getPath()).orElse("plains");
     }
 
     /** Free pieces: air, fluids, items-less blocks, and the second half of beds and doors. */

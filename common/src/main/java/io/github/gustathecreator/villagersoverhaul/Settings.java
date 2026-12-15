@@ -27,6 +27,7 @@ public final class Settings {
 
     /** Blocks a village places per Minecraft day on its build sites; 0 turns building off. */
     public static volatile int buildPerDay = 64;
+    public static volatile boolean autoBuild = true;
 
     private Settings() {}
 }
