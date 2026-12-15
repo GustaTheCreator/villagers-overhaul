@@ -1,0 +1,6 @@
+pauseOnLostFocus:false
+onboardAccessibility:false
+narrator:0
+tutorialStep:none
+skipMultiplayerWarning:true
+maxFps:30
