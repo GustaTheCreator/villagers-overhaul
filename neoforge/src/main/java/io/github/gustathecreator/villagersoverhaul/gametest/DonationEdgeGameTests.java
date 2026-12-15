@@ -64,6 +64,7 @@ public class DonationEdgeGameTests {
 
     @GameTest(template = "empty", batch = "donate1", timeoutTicks = 100)
     public static void surplusStaysInTheSlot(GameTestHelper h) {
+        Fresh.registry(h);
         var p = h.makeMockServerPlayerInLevel();
         var m = menu(h, p, 2, 0);
         int need = foodNeed(h);
@@ -79,6 +80,7 @@ public class DonationEdgeGameTests {
 
     @GameTest(template = "empty", batch = "donate2", timeoutTicks = 100)
     public static void anyFoodTypeFillsTheFoodNeed(GameTestHelper h) {
+        Fresh.registry(h);
         var p = h.makeMockServerPlayerInLevel();
         var m = menu(h, p, 2, 0);
         int need = foodNeed(h);
@@ -90,6 +92,7 @@ public class DonationEdgeGameTests {
 
     @GameTest(template = "empty", batch = "donate3", timeoutTicks = 100)
     public static void fullNeedRefusesMore(GameTestHelper h) {
+        Fresh.registry(h);
         var p = h.makeMockServerPlayerInLevel();
         var m = menu(h, p, 2, 0);
         reg.stockOf(village).add("minecraft:bread", foodNeed(h));
@@ -103,6 +106,7 @@ public class DonationEdgeGameTests {
 
     @GameTest(template = "empty", batch = "donate4", timeoutTicks = 100)
     public static void nonNeededItemsAreRefused(GameTestHelper h) {
+        Fresh.registry(h);
         var p = h.makeMockServerPlayerInLevel();
         var m = menu(h, p, 2, 0);
         for (ItemStack s : new ItemStack[] {new ItemStack(Items.DIAMOND, 3), new ItemStack(Items.DIRT, 64), new ItemStack(Items.DIAMOND_SWORD)}) {
@@ -116,6 +120,7 @@ public class DonationEdgeGameTests {
 
     @GameTest(template = "empty", batch = "donate5", timeoutTicks = 100)
     public static void closingGivesBackWhatIsLeft(GameTestHelper h) {
+        Fresh.registry(h);
         var p = h.makeMockServerPlayerInLevel();
         var m = menu(h, p, 2, 0);
         int need = foodNeed(h);

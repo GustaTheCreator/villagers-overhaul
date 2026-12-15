@@ -23,18 +23,21 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "routine1", timeoutTicks = 200)
     public static void villagerEatsBreadAtDinner(GameTestHelper h) {
+        Fresh.registry(h);
         Villager v = meal(h, 11500);
         h.succeedWhen(() -> h.assertTrue(v.getMainHandItem().is(Items.BREAD), "not eating at dinner"));
     }
 
     @GameTest(template = "empty", batch = "routine2", timeoutTicks = 200)
     public static void villagerEatsBreadAtBreakfast(GameTestHelper h) {
+        Fresh.registry(h);
         Villager v = meal(h, 500);
         h.succeedWhen(() -> h.assertTrue(v.getMainHandItem().is(Items.BREAD), "not eating at breakfast"));
     }
 
     @GameTest(template = "empty", batch = "routine3", timeoutTicks = 200)
     public static void villagerDoesNotEatAtNight(GameTestHelper h) {
+        Fresh.registry(h);
         Villager v = meal(h, 15000);
         h.runAfterDelay(100, () -> {
             h.assertTrue(v.getMainHandItem().isEmpty(), "holding " + v.getMainHandItem() + " at night");
@@ -44,6 +47,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "routine4", timeoutTicks = 300)
     public static void breadIsPutAwayWhenTheMealEnds(GameTestHelper h) {
+        Fresh.registry(h);
         Villager v = meal(h, 11950);
         h.runAfterDelay(20, () -> h.assertTrue(v.getMainHandItem().is(Items.BREAD), "never started eating"));
         h.runAfterDelay(160, () -> {
@@ -54,6 +58,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "village1", timeoutTicks = 100)
     public static void villagesAreNamedSplitByDistanceAndPersist(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         var reg = new VillageRegistry(); // fresh: neighbouring tests found villages close to this one in the shared registry
         BlockPos a = h.absolutePos(new BlockPos(1, 2, 1));
@@ -70,6 +75,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "village2", timeoutTicks = 500)
     public static void villagerFoundsItsVillage(GameTestHelper h) {
+        Fresh.registry(h);
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
         h.succeedWhen(() -> h.assertTrue(VillageRegistry.get(h.getLevel()).villageAt(v.blockPosition(), VillageRegistry.VILLAGE_RADIUS) != null,
                 "no village near the villager"));
@@ -77,6 +83,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "stats1", timeoutTicks = 600)
     public static void statsCountVillagersBedsAndHomed(GameTestHelper h) {
+        Fresh.registry(h);
         var state = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.EAST);
         var foot = new BlockPos(2, 2, 2);
@@ -93,6 +100,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "stock1", timeoutTicks = 100)
     public static void stockPersists(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         var reg = new VillageRegistry();
         var v = reg.villageFor(level, h.absolutePos(new BlockPos(1, 2, 1)));
@@ -105,6 +113,7 @@ public class RoutineGameTests {
     /** Real brain (not no-free-will): vanilla MEET must walk the villager to the marked location instead of the bell. */
     @GameTest(template = "empty", batch = "gather1", timeoutTicks = 1500)
     public static void villagersGatherAtMarkedLocation(GameTestHelper h) {
+        Fresh.registry(h);
         h.getLevel().setDayTime(9100);
         for (int x = -20; x < 50; x++) { // big floor: vanilla strolls around the meeting point and would walk off a small one
             for (int z = -20; z < 30; z++) {
@@ -120,6 +129,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "growth1", timeoutTicks = 200)
     public static void wellSuppliedVillageGrowsABaby(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         var bedState = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.EAST);
@@ -144,6 +154,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "board1", timeoutTicks = 100)
     public static void boardCountsSideChestAndTakesDonations(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         var reg = VillageRegistry.get(level);
         h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
@@ -192,6 +203,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "price1", timeoutTicks = 100)
     public static void foodCostsMoreWhileTheVillageIsShortOfFood(GameTestHelper h) {
+        Fresh.registry(h);
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
         v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER).setLevel(1));
         h.runAfterDelay(60, () -> {
@@ -213,6 +225,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "catchup1", timeoutTicks = 200)
     public static void unloadedDaysAddFarmFood(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager farmer = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
         farmer.setVillagerData(farmer.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER));
@@ -232,6 +245,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "repair1", timeoutTicks = 200)
     public static void damageIsRebuiltFromStock(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 4, 2, 4);
         var reg = VillageRegistry.get(level);
@@ -259,6 +273,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "rest1", timeoutTicks = 400)
     public static void restDayHasNoWork(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         long before = level.getDayTime();
         level.setDayTime(6 * 24000L + 5000); // last day of a 7-day week, mid work window
@@ -276,6 +291,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "starve1", timeoutTicks = 200)
     public static void hungryVillageWithBoardLosesOneAdult(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
         Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
@@ -302,6 +318,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "marker1", timeoutTicks = 100)
     public static void markerBlockAddsAndRemovesLocation(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         var reg = VillageRegistry.get(level);
         var pos = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
@@ -317,6 +334,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "build2", timeoutTicks = 200)
     public static void buildStopsWhenStockRunsOutAndResumes(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
         var reg = VillageRegistry.get(level);
@@ -355,6 +373,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "build3", timeoutTicks = 400)
     public static void villagerWalksAndBuildsBlockByBlock(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
         var reg = VillageRegistry.get(level);
@@ -395,6 +414,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "build1", timeoutTicks = 200)
     public static void villageBuildsHutFromStock(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
         var reg = VillageRegistry.get(level);
@@ -431,6 +451,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "auto1", timeoutTicks = 200)
     public static void bedShortStartsHutOnlyWithStockAndBoard(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager v = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
         var reg = VillageRegistry.get(level);
@@ -455,6 +476,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "age1", timeoutTicks = 200)
     public static void oldestAdultDiesOfOldAge(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 1, 2, 1);
         Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 1);
@@ -477,6 +499,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "perf1", timeoutTicks = 400)
     public static void dailyWorkStaysCheapWithManyVillagers(GameTestHelper h) {
+        Fresh.registry(h);
         var level = h.getLevel();
         for (int i = 0; i < 40; i++) {
             h.spawnWithNoFreeWill(EntityType.VILLAGER, 1 + i % 8, 2, 1 + i / 8);
@@ -500,6 +523,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "names1", timeoutTicks = 500)
     public static void duplicateGeneratedNamesAreResolved(GameTestHelper h) {
+        Fresh.registry(h);
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
         Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
         a.setCustomName(net.minecraft.network.chat.Component.literal("Wren"));
@@ -509,6 +533,7 @@ public class RoutineGameTests {
 
     @GameTest(template = "empty", batch = "names2", timeoutTicks = 400)
     public static void playerGivenNamesAreNeverRenamed(GameTestHelper h) {
+        Fresh.registry(h);
         Villager a = h.spawnWithNoFreeWill(EntityType.VILLAGER, 3, 2, 4);
         Villager b = h.spawnWithNoFreeWill(EntityType.VILLAGER, 5, 2, 4);
         a.setCustomName(net.minecraft.network.chat.Component.literal("Bob the Great"));

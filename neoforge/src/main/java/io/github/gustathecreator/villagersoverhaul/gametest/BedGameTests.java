@@ -31,6 +31,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "bed1", timeoutTicks = 400)
     public static void villagerGetsBedAndKeepsIt(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         Villager v = villager(h, 4, 4);
         h.succeedWhen(() -> h.assertTrue(v.getBrain().getMemory(MemoryModuleType.HOME).isPresent(), "no HOME"));
@@ -38,6 +39,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "bed2", timeoutTicks = 400)
     public static void twoVillagersOneBedOnlyOneHome(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         Villager a = villager(h, 4, 4);
         Villager b = villager(h, 5, 4);
@@ -59,6 +61,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "bed3", timeoutTicks = 500)
     public static void twoBedsTwoDifferentHomes(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         bed(h, new BlockPos(2, 2, 6));
         Villager a = villager(h, 4, 4);
@@ -76,6 +79,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "edge1", timeoutTicks = 500)
     public static void brokenBedIsReplacedByFreeBed(GameTestHelper h) {
+        Fresh.registry(h);
         BlockPos first = new BlockPos(2, 2, 2);
         bed(h, first);
         Villager v = villager(h, 4, 4);
@@ -100,6 +104,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "edge2", timeoutTicks = 500)
     public static void deadVillagerFreesBed(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         Villager a = villager(h, 4, 4);
         h.runAfterDelay(100, () -> {
@@ -129,6 +134,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "site1", timeoutTicks = 400)
     public static void twoFarmersOneComposterOnlyOneJobSite(GameTestHelper h) {
+        Fresh.registry(h);
         BlockPos site = new BlockPos(2, 2, 2);
         h.setBlock(site, Blocks.COMPOSTER);
         var farmer = net.minecraft.world.entity.npc.VillagerProfession.FARMER;
@@ -143,6 +149,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "site2", timeoutTicks = 400)
     public static void removedWorkBlockReleasesJobSite(GameTestHelper h) {
+        Fresh.registry(h);
         BlockPos site = new BlockPos(2, 2, 2);
         h.setBlock(site, Blocks.COMPOSTER);
         Villager v = jobber(h, 4, net.minecraft.world.entity.npc.VillagerProfession.FARMER, site);
@@ -159,6 +166,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "site3", timeoutTicks = 500)
     public static void professionChangeReleasesOldSiteKeepsBedAndName(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 6));
         BlockPos site = new BlockPos(2, 2, 2);
         h.setBlock(site, Blocks.COMPOSTER);
@@ -180,6 +188,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "edge3", timeoutTicks = 900)
     public static void occupiedBedDoesNotCostTheVillagerItsHome(GameTestHelper h) {
+        Fresh.registry(h);
         BlockPos foot = new BlockPos(2, 2, 2);
         bed(h, foot);
         Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4); // vanilla AI on: it reacts to an occupied bed
@@ -221,21 +230,25 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "work1", timeoutTicks = 200)
     public static void farmerHoldsHoe(GameTestHelper h) {
+        Fresh.registry(h);
         worker(h, net.minecraft.world.entity.npc.VillagerProfession.FARMER, net.minecraft.world.item.Items.IRON_HOE);
     }
 
     @GameTest(template = "empty", batch = "work2", timeoutTicks = 200)
     public static void librarianHoldsBook(GameTestHelper h) {
+        Fresh.registry(h);
         worker(h, net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN, net.minecraft.world.item.Items.BOOK);
     }
 
     @GameTest(template = "empty", batch = "work3", timeoutTicks = 200)
     public static void smithHoldsPickaxe(GameTestHelper h) {
+        Fresh.registry(h);
         worker(h, net.minecraft.world.entity.npc.VillagerProfession.TOOLSMITH, net.minecraft.world.item.Items.IRON_PICKAXE);
     }
 
     @GameTest(template = "empty", batch = "ai1", timeoutTicks = 700)
     public static void vanillaAiKeepsAssignedBed(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         Villager v = h.spawn(EntityType.VILLAGER, 4, 2, 4); // vanilla AI on
         h.runAfterDelay(100, () -> {
@@ -258,6 +271,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "farm1", timeoutTicks = 200)
     public static void farmerDepositsSurplusInBarrel(GameTestHelper h) {
+        Fresh.registry(h);
         for (int x = 2; x <= 5; x++) {
             h.setBlock(new BlockPos(x, 1, 3), net.minecraft.world.level.block.Blocks.STONE); // floor: the empty template has none
         }
@@ -278,6 +292,7 @@ public class BedGameTests {
 
     @GameTest(template = "empty", batch = "persist1", timeoutTicks = 400)
     public static void homeAndNameSurviveSaveAndLoad(GameTestHelper h) {
+        Fresh.registry(h);
         bed(h, new BlockPos(2, 2, 2));
         Villager v = villager(h, 4, 4);
         h.runAfterDelay(100, () -> {
@@ -307,6 +322,7 @@ public class BedGameTests {
     /** Real schedule, vanilla AI on: farmer finds the composter, works, and hauls surplus to the barrel. */
     @GameTest(template = "empty", batch = "sched1", timeoutTicks = 3000)
     public static void farmerFollowsRealScheduleAndHauls(GameTestHelper h) {
+        Fresh.registry(h);
         for (int x = 0; x <= 8; x++) {
             for (int z = 0; z <= 8; z++) {
                 h.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);

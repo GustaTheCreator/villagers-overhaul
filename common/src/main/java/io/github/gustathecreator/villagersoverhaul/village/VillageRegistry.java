@@ -47,6 +47,27 @@ public final class VillageRegistry extends SavedData {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<VillageRegistry>(VillageRegistry::new, VillageRegistry::load, null), NAME);
     }
 
+    /** Forgets everything. For GameTests only: every test starts in an empty registry, so neighbouring tests cannot influence each other. */
+    public void reset() {
+        beds.clear();
+        sites.clear();
+        villages.clear();
+        locations.clear();
+        donated.clear();
+        penalty.clear();
+        built.clear();
+        born.clear();
+        hungry.clear();
+        lastSeen.clear();
+        boards.clear();
+        lastGrowth.clear();
+        lastGrowthCheck.clear();
+        damage.clear();
+        buildSites.clear();
+        stocks.clear();
+        setDirty();
+    }
+
     /** Unclaimed bed POIs within radius of center, closest first. */
     public List<BlockPos> freeBeds(ServerLevel level, BlockPos center, int radius) {
         return level.getPoiManager()

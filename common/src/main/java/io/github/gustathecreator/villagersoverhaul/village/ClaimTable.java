@@ -15,6 +15,10 @@ public final class ClaimTable {
         return current == null || current.equals(owner);
     }
 
+    public void clear() {
+        owners.clear();
+    }
+
     public void release(long pos) {
         owners.remove(pos);
     }
