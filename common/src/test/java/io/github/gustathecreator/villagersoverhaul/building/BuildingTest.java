@@ -123,6 +123,22 @@ class BuildingTest {
     }
 
     @Test
+    void mushroomAndNetherBiomesFallBackToPlainOak() {
+        for (String b : java.util.List.of("mushroom_fields", "nether_wastes", "crimson_forest", "warped_forest", "basalt_deltas")) {
+            assertEquals("minecraft:oak_", BiomeStyle.wood(b), b);
+            assertEquals("", BiomeStyle.variant(b), b);
+            assertEquals("minecraft:oak_planks", BiomeStyle.substitute(b, "minecraft:oak_planks"), b);
+        }
+    }
+
+    @Test
+    void levellingStopsAtFourBlocksOfHeightDifference() {
+        assertEquals(4, SiteFinder.MAX_LEVELLED);
+        org.junit.jupiter.api.Assertions.assertTrue(SiteFinder.flatWithin(SiteFinder.MAX_LEVELLED, 64, 68));
+        org.junit.jupiter.api.Assertions.assertFalse(SiteFinder.flatWithin(SiteFinder.MAX_LEVELLED, 64, 69));
+    }
+
+    @Test
     void badBlueprintJsonThrowsInsteadOfLoading() {
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Blueprint.fromJson("x", com.google.gson.JsonParser.parseString("{\"layers\": []}").getAsJsonObject()));
         org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Blueprint.fromJson("x", com.google.gson.JsonParser.parseString("{\"palette\": {\"ab\": \"minecraft:dirt\"}, \"layers\": []}").getAsJsonObject()));
